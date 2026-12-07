@@ -2,8 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<meta name="color-scheme" content="dark">
 <title>RouteX — Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231a2dff'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='url(%23g)'/%3E%3Ctext x='13' y='70' font-family='Arial Black,Arial' font-size='42' font-weight='900' fill='white'%3ERX%3C/text%3E%3Ccircle cx='80' cy='22' r='8' fill='%2334d399'/%3E%3Ccircle cx='80' cy='22' r='4' fill='white'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -99,6 +102,7 @@ html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#060a1
 .btn-refresh:hover{background:rgba(255,255,255,0.08);}
 
 .content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px;}
+.content > *{flex-shrink:0;}  /* os cards não são espremidos quando a tela é baixa: a área rola */
 .content::-webkit-scrollbar{width:4px;}
 .content::-webkit-scrollbar-track{background:transparent;}
 .content::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
@@ -243,6 +247,103 @@ html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#060a1
   border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;}
 .edit-senha-form{display:none;border-top:1px solid rgba(255,255,255,0.07);padding-top:12px;margin-top:4px;}
 .edit-senha-row{display:flex;gap:8px;align-items:center;}
+
+/* ═══════════ MELHORIAS 12/2026 — celular, acessibilidade e visual ═══════════ */
+body{font-variant-numeric:tabular-nums;}
+.app{height:100vh;height:100dvh;}
+.login-label,.modal-label{display:block;}
+.login-wrap{padding:16px;}
+.login-card{width:100%;max-width:340px;}
+.login-logo svg{display:block;}
+.logo-icon svg{display:block;}
+.side-nav{display:block;}
+.nav-txt{min-width:0;}
+
+/* foco visível para quem usa teclado (e campo em foco bem marcado) */
+:focus-visible{outline:2px solid var(--accent) !important;outline-offset:2px;}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none !important;border-color:var(--accent) !important;box-shadow:0 0 0 3px rgba(96,165,250,0.25) !important;}
+.nav-item:focus-visible{outline-offset:-2px;}
+
+/* textos de exemplo e rótulos legíveis */
+input::placeholder{color:#7d8a9e !important;}
+.metric-label,.modal-label,.nav-section{font-size:11px;}
+
+/* janela fechada sai do Tab e do leitor de tela */
+.modal-bg{visibility:hidden;transition:opacity 0.2s,visibility 0s linear 0.2s;}
+.modal-bg.show{visibility:visible;transition:opacity 0.2s,visibility 0s;}
+.modal-actions{flex-wrap:wrap;}
+
+/* botões de ícone com área de clique decente */
+.btn-icone{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;min-width:40px;min-height:38px;
+  padding:0 10px;font-size:15px;color:var(--text2);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
+.btn-icone:hover{background:rgba(255,255,255,0.08);}
+.btn-sair-top{display:none;background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.25);border-radius:10px;
+  min-height:38px;padding:0 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}
+.btn-olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:none;border:none;
+  cursor:pointer;color:var(--text2);font-size:18px;display:flex;align-items:center;justify-content:center;border-radius:10px;}
+
+/* aviso (toast) quebra linha */
+.toast{max-width:min(420px,calc(100vw - 32px));line-height:1.4;}
+.toast.acao{display:flex;align-items:center;gap:10px;}
+.toast-btn{margin-left:0;flex-shrink:0;}
+
+/* ☀️ modo alto contraste */
+body.contraste{--text:#ffffff;--text2:#d7deea;--glass:rgba(255,255,255,0.08);--glass-border:rgba(255,255,255,0.34);
+  --accent:#93c5fd;--green:#5ef5bd;--red:#fca5a5;--yellow:#fcd34d;}
+body.contraste .bg{background:#000;}
+body.contraste .orb{display:none;}
+body.contraste .metric-val.green{background:none;-webkit-text-fill-color:var(--green);color:var(--green);}
+body.contraste input::placeholder{color:#aab6c8 !important;}
+body.contraste .modal-input,body.contraste .login-input{border-color:rgba(255,255,255,0.5);}
+body.contraste .modal-box{background:#05070f;}
+body.contraste [onclick^="alternarContraste"]{color:#111;background:var(--yellow);border-color:var(--yellow);}
+
+/* grades montadas pelo JavaScript (classes dg-*) se adaptam ao tamanho da tela */
+@media (max-width:1180px){
+  .dg-3{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+/* ── tablet e celular: menu lateral vira barra de navegação embaixo ── */
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);}
+  .sidebar{position:fixed;left:0;right:0;bottom:0;z-index:60;flex-direction:row;border-right:none;
+    border-top:1px solid var(--glass-border);background:rgba(6,10,24,0.97);padding-bottom:env(safe-area-inset-bottom,0px);}
+  .sidebar-logo,.nav-section,.sidebar-footer{display:none;}
+  .side-nav{display:flex;width:100%;}
+  .nav-item{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px 9px;min-height:58px;
+    font-size:10.5px;text-align:center;border-left:none;border-top:2px solid transparent;}
+  .nav-item.active{border-left-color:transparent;border-top-color:var(--accent);}
+  .nav-item svg{width:20px;height:20px;}
+  .nav-txt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px));}
+  .topbar{padding:12px 16px;gap:10px;flex-wrap:wrap;}
+  .topbar > div:first-child{min-width:0;}
+  .topbar-title{font-size:16px;}
+  .topbar-right{gap:8px;margin-left:auto;}
+  .btn-refresh .txt{display:none;}
+  .btn-sair-top{display:inline-flex;align-items:center;}
+  .content{padding:16px;gap:16px;}
+  .toast{left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:none;text-align:center;justify-content:center;}
+  .filters{flex-wrap:wrap;}
+  .dg-4{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  .dg-side,.dg-2,.dg-3,.dg-end{grid-template-columns:minmax(0,1fr) !important;}
+  .dg-wrap{flex-wrap:wrap !important;}
+  .dg-wrap > .dg-card{flex:1 1 150px !important;}
+  .modal-box{padding:20px;max-height:85vh;max-height:85dvh;}
+}
+@media (max-width:600px){
+  .hist-linha{display:grid !important;grid-template-columns:48px minmax(0,1fr) auto;gap:8px 12px !important;padding:12px 14px !important;}
+  .hist-linha > :nth-child(2){display:none !important;}
+  .hist-linha > :nth-child(3){grid-column:1 / -1;grid-row:2;}
+  .hist-linha > :nth-child(4){grid-column:2 / -1;grid-row:1;justify-self:end;}
+  .badge-user{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media (max-width:360px){
+  .nav-item{font-size:9.5px;}
+  .badge-user{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+}
 </style>
 </head>
 <body>
@@ -253,23 +354,21 @@ html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#060a1
 <!-- LOGIN -->
 <div class="login-wrap" id="loginWrap">
   <div class="login-card">
-    <div class="login-logo">🗺️</div>
-    <div class="login-title">RouteX Dashboard</div>
+    <div class="login-logo" aria-hidden="true"><svg viewBox="0 0 100 100" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><text x="5" y="74" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="white">RX</text><circle cx="87" cy="17" r="10" fill="#34d399"/><circle cx="87" cy="17" r="5" fill="white"/></svg></div>
+    <h1 class="login-title">RouteX Dashboard</h1>
     <div class="login-sub">Acesso exclusivo ADM</div>
     <div>
-      <div class="login-label">Login</div>
+      <label class="login-label" for="loginNome">Login</label>
       <input class="login-input" type="text" id="loginNome" placeholder="Seu login" autocomplete="off" />
     </div>
     <div>
-      <div class="login-label">Senha</div>
+      <label class="login-label" for="loginSenha">Senha</label>
       <div style="position:relative;">
-        <input class="login-input" type="password" id="loginSenha" placeholder="••••••" style="padding-right:44px;margin-bottom:0;" />
-        <button onclick="toggleSenhaLogin()" type="button"
-          style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-          background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;">👁️</button>
+        <input class="login-input" type="password" id="loginSenha" placeholder="••••••" style="padding-right:48px;margin-bottom:0;" />
+        <button onclick="toggleSenhaLogin()" type="button" class="btn-olho" aria-label="Mostrar senha" aria-pressed="false">👁️</button>
       </div>
     </div>
-    <div class="login-err" id="loginErr"></div>
+    <div class="login-err" id="loginErr" role="alert"></div>
     <button class="btn-login" onclick="fazerLogin()">Entrar</button>
   </div>
 </div>
@@ -279,33 +378,35 @@ html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#060a1
   <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="sidebar-logo">
-      <div class="logo-icon">🗺️</div>
+      <div class="logo-icon" aria-hidden="true"><svg viewBox="0 0 100 100" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><text x="5" y="74" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="white">RX</text><circle cx="87" cy="17" r="10" fill="#34d399"/><circle cx="87" cy="17" r="5" fill="white"/></svg></div>
       <div class="logo-title">RouteX</div>
       <div class="logo-sub">Dashboard ADM</div>
     </div>
 
+    <nav class="side-nav" aria-label="Menu principal">
     <div class="nav-section">Menu</div>
-    <div class="nav-item active" id="nav_visao" onclick="setPage('visao')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      Visão geral
+    <div class="nav-item active" id="nav_visao" onclick="setPage('visao')" aria-current="page">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="nav-txt">Visão geral</span>
     </div>
     <div class="nav-item" id="nav_entregadores" onclick="setPage('entregadores')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
-      Entregadores
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+      <span class="nav-txt">Entregadores</span>
     </div>
     <div class="nav-item" id="nav_historico" onclick="setPage('historico')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      Histórico
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span class="nav-txt">Histórico</span>
     </div>
     <div class="nav-item" id="nav_enderecos" onclick="setPage('enderecos')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-      Endereços
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      <span class="nav-txt">Endereços</span>
     </div>
-    <div class="nav-section">Configurações</div>
+    <div class="nav-section" id="nav_sec_config">Configurações</div>
     <div class="nav-item" id="nav_perfis" onclick="setPage('perfis')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/><path d="M17 16l2 2 4-4"/></svg>
-      Perfis
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/><path d="M17 16l2 2 4-4"/></svg>
+      <span class="nav-txt">Perfis</span>
     </div>
+    </nav>
 
     <div class="sidebar-footer">
       <button class="btn-sair" onclick="sair()">Sair</button>
@@ -313,25 +414,27 @@ html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#060a1
   </div>
 
   <!-- MAIN -->
-  <div class="main">
+  <main class="main">
     <div class="topbar">
       <div>
-        <div class="topbar-title" id="pageTitle">Visão geral</div>
+        <h1 class="topbar-title" id="pageTitle">Visão geral</h1>
         <div class="topbar-sub" id="pageDate"></div>
       </div>
       <div class="topbar-right">
         <div class="badge-user" id="badgeUser"></div>
-        <button class="btn-refresh" onclick="carregarDados()">🔄 Atualizar</button>
+        <button class="btn-icone" type="button" onclick="alternarContraste()" title="Alto contraste" aria-label="Modo alto contraste" aria-pressed="false">☀️</button>
+        <button class="btn-refresh" onclick="carregarDados()" aria-label="Atualizar dados"><span aria-hidden="true">🔄</span><span class="txt"> Atualizar</span></button>
+        <button class="btn-sair-top" type="button" onclick="sair()">Sair</button>
       </div>
     </div>
 
     <div class="content" id="content">
       <div class="loading">Carregando...</div>
     </div>
-  </div>
+  </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 // ── Firebase ──
@@ -386,12 +489,11 @@ const _authPronta = (async()=>{
 })();
 
 // ── Usuários ──
-// Perfis padrão — só usados na 1ª vez (gravados em perfis/ no Firebase) ou se o banco estiver fora do ar
+// Perfis padrão — só usados na 1ª vez (gravados em perfis/ no Firebase) ou se o banco estiver fora do ar.
+// (12/2026: Andre e Jonathas saíram daqui. Quem vale é sempre a lista do banco, que o ADM edita em Perfis.)
 const PERFIS_PADRAO = {
   'adm':      { salt:'a1c4e7b2', hash:'13dff378d3182dd9ebb28bcbb8dba0a79825e4e5110baaa958dbc40ca7d596cd', tipo:'adm' },
   'Bruno':    { salt:'b2d5f8c3', hash:'256ecb07ea85de2df8a0290657d9bb146c34636e1859a7a3e4d36780df350af8', tipo:'entregador', alias:['Bruno'] },
-  'Jonathas': { salt:'c3e609d4', hash:'48f6fb66581028fe5e24b950a61ac68800545fe6068e1b8d6406a0b754da147c', tipo:'entregador', alias:['Jonathas','Entregador2'] },
-  'Andre':    { salt:'d4f71ae5', hash:'8d953eb095b8dc64c986486e2b0c050bde79e404dcc5a1628bc858c1d34d4fe1', tipo:'supervisor' },
 };
 const EMOJI_TIPO = { adm:'⚙️', entregador:'🛵', supervisor:'👀' };
 const USUARIOS = {};        // preenchido por aplicarPerfis()
@@ -423,6 +525,12 @@ let chartInstance = null;
 let filtroMeses  = 1;
 let filtroHist   = 1;   // filtro só do Histórico: 0 = tudo (padrão do ADM)
 function ehAdmLogado(){ return !!(usuarioAtual && USUARIOS[usuarioAtual] && USUARIOS[usuarioAtual].tipo==='adm'); }
+// Perfis (criar, editar, excluir, trocar senha) e o backup são SÓ do ADM — ninguém mais mexe, nem no perfil do ADM.
+function soAdm(){ if(ehAdmLogado()) return true; toast('⛔ Só o administrador pode mexer em perfis'); return false; }
+function ajustarMenuPorTipo(){
+  const adm = ehAdmLogado();
+  ['nav_perfis','nav_sec_config'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = adm ? '' : 'none'; });
+}
 function setFiltroHist(m){ filtroHist=m; renderHistorico(); }
 function btnsFiltroHist(){
   return `<button class="filter-btn ${filtroHist===1?'active':''}" onclick="setFiltroHist(1)">Este mês</button>
@@ -453,6 +561,7 @@ db.ref('perfis').on('value', snap=>{
 // Perfis antigos têm a senha em texto puro: o ADM, ao entrar, gera o hash de cada um (a senha antiga fica
 // até ele tocar em "Apagar senhas visíveis" na tela Perfis — assim celulares com versão velha do app não quebram).
 function migrarSenhasLegadas(){
+  if(!ehAdmLogado()) return;
   const upd = {};
   Object.entries(USUARIOS).forEach(([login,u])=>{
     if(u.hash || u.senhaLegada==null) return;
@@ -462,6 +571,7 @@ function migrarSenhasLegadas(){
   if(Object.keys(upd).length) db.ref('perfis').update(upd).catch(e=>console.error('Firebase (migrar senhas):', e));
 }
 function protegerSenhas(){
+  if(!soAdm()) return;
   const upd = {};
   Object.entries(USUARIOS).forEach(([login,u])=>{
     if(!u.senhaVisivel) return;
@@ -501,6 +611,7 @@ async function backupAgora(){
   try{ await fazerBackup(); toast('✓ Backup salvo no banco!'); }catch(e){ console.error(e); toast('❌ Não consegui fazer o backup'); }
 }
 async function baixarBackup(){
+  if(!soAdm()) return;   // o backup leva os perfis junto
   try{
     const [e,p] = await Promise.all([ db.ref('entregas').once('value'), db.ref('perfis').once('value') ]);
     const dados = { app:'RouteX', geradoEm:new Date().toISOString(), entregas:e.val()||{}, perfis:perfisSemSenha(p.val()) };
@@ -512,7 +623,8 @@ async function baixarBackup(){
 }
 
 // ── Utils ──
-function fmt(v){ return 'R$ '+parseFloat(v||0).toFixed(2).replace('.',','); }
+// R$ com ponto de milhar: 1234.5 → "R$ 1.234,50" (só aparência; o valor gravado não muda)
+function fmt(v){ const p=(parseFloat(v)||0).toFixed(2).split('.'); return 'R$ '+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+p[1]; }
 function hoje(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function fmtData(s){ const [y,m,d]=s.split('-'); const M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; return `${d} ${M[parseInt(m)-1]} ${y}`; }
 function fmtHora(ts){ const d=new Date(ts); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
@@ -573,6 +685,8 @@ function toastAcao(msg, rotulo, fn, ms){
 function toggleSenhaLogin(){
   const i=document.getElementById('loginSenha');
   i.type=i.type==='password'?'text':'password';
+  const b=i.nextElementSibling, vendo=i.type==='text';
+  if(b){ b.textContent=vendo?'🙈':'👁️'; b.setAttribute('aria-label',vendo?'Ocultar senha':'Mostrar senha'); b.setAttribute('aria-pressed',vendo?'true':'false'); }
 }
 
 async function fazerLogin(){
@@ -588,9 +702,11 @@ async function fazerLogin(){
   filtroHist = USUARIOS[user].tipo==='adm' ? 0 : 1;   // ADM começa vendo todos os meses
   document.getElementById('loginWrap').style.display='none';
   document.getElementById('appWrap').style.display='grid';
-  document.getElementById('badgeUser').textContent='⚙️ '+user;
+  document.getElementById('badgeUser').textContent=(EMOJI_TIPO[USUARIOS[user].tipo]||'')+' '+user;   // ícone do tipo certo (antes mostrava ⚙️ pra todo mundo)
   document.getElementById('pageDate').textContent=fmtData(hoje());
   if(USUARIOS[user].tipo==='adm'){ migrarSenhasLegadas(); backupSeNecessario(); }
+  ajustarMenuPorTipo();
+  if(paginaAtual==='perfis' && !ehAdmLogado()) setPage('visao');
   carregarDados();
 }
 
@@ -622,12 +738,14 @@ async function carregarDados(){
 
 // ── Navegação ──
 function setPage(p){
+  if(p==='perfis' && !ehAdmLogado()) p='visao';   // Perfis é só do ADM
   paginaAtual=p;
-  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>{ el.classList.remove('active'); el.removeAttribute('aria-current'); });
   const navEl = document.getElementById('nav_'+p);
-  if(navEl) navEl.classList.add('active');
+  if(navEl){ navEl.classList.add('active'); navEl.setAttribute('aria-current','page'); }
   const titles={visao:'Visão geral',entregadores:'Entregadores',enderecos:'Endereços',historico:'Histórico',perfis:'Gestão de Perfis'};
   document.getElementById('pageTitle').textContent=titles[p]||p;
+  const ct=document.getElementById('content'); if(ct){ ct.style.display=''; ct.scrollTop=0; }   // nova tela começa do topo
   renderPagina();
 }
 
@@ -746,7 +864,7 @@ function renderVisao(){
     </div>
 
     <!-- MÉTRICAS COMPACTAS -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+    <div class="dg-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
       ${[
         {icon:'📦',label:'Total entregas',val:totalEntregas,cor:'var(--text)',sub:'no período'},
         {icon:'💰',label:'Total taxas',val:fmt(totalTaxas),cor:'var(--green)',sub:'no período'},
@@ -755,7 +873,7 @@ function renderVisao(){
       ].map(m=>`
       <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:12px;
         padding:12px 14px;display:flex;align-items:center;gap:12px;">
-        <div style="font-size:22px;flex-shrink:0;">${m.icon}</div>
+        <div style="font-size:22px;flex-shrink:0;" aria-hidden="true">${m.icon}</div>
         <div style="min-width:0;">
           <div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;
             letter-spacing:0.5px;margin-bottom:3px;">${m.label}</div>
@@ -774,7 +892,7 @@ function renderVisao(){
     </div>
 
     <!-- ENTREGADORES HOJE + TOP 10 LADO A LADO -->
-    <div style="display:grid;grid-template-columns:300px 1fr;gap:14px;">
+    <div class="dg-side" style="display:grid;grid-template-columns:300px 1fr;gap:14px;">
 
       <!-- Entregadores hoje -->
       <div class="card">
@@ -877,14 +995,14 @@ function renderVisao(){
             grid:{display:false},
             ticks:{
               color:'#94a3b8',
-              font:{size:9},
+              font:{size:11},
               maxRotation:0,
               callback:(val,i)=> (i%2===0||ultimos14.length<=15) ? ultimos14[i]?.label : ''
             }
           },
           y:{
             grid:{color:'rgba(255,255,255,0.04)'},
-            ticks:{color:'#94a3b8',font:{size:9},stepSize:5},
+            ticks:{color:'#94a3b8',font:{size:11},stepSize:5},
             beginAtZero:true
           }
         }
@@ -978,7 +1096,7 @@ function abrirFechamento(ym){
   div.id = 'modalFechamento'; div.className = 'modal-bg show';
   div.onclick = e=>{ if(e.target===div) div.remove(); };
   div.innerHTML = `<div class="modal-box" style="width:460px;">
-    <div class="modal-title">📤 Fechamento — ${nomeMes}</div>
+    <h2 class="modal-title">📤 Fechamento — ${nomeMes}</h2>
     <div class="modal-sub">Total por entregador no mês</div>
     ${linhas.length ? linhas.map(([u,l])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(255,255,255,0.03);border-radius:12px;margin-bottom:8px;">
         <div><div style="font-size:14px;font-weight:800;">🛵 ${escHtml(u)}</div><div style="font-size:11px;color:var(--text2);margin-top:2px;">${l.n} entregas · ${l.dias.size} ${l.dias.size===1?'dia':'dias'}</div></div>
@@ -1038,7 +1156,7 @@ function renderEntregadores(){
   </div>
 
   <!-- DOIS ENTREGADORES LADO A LADO -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+  <div class="dg-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
     ${dados.map(({u,idx,total,soma,media,mediaDia,hoje_u,hojeTotal,top3,maxEnd,chartVals,chartMax})=>`
 
     <div style="display:flex;flex-direction:column;gap:10px;">
@@ -1064,7 +1182,7 @@ function renderEntregadores(){
       </div>
 
       <!-- 4 MÉTRICAS -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
+      <div class="dg-4" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
         ${[
           {label:'Entregas',val:total,cor:'var(--text)'},
           {label:'Total taxas',val:fmt(soma),cor:'var(--green)'},
@@ -1150,8 +1268,8 @@ function renderEntregadores(){
             }
           },
           scales:{
-            x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9},maxRotation:0}},
-            y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#94a3b8',font:{size:9}},beginAtZero:true}
+            x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11},maxRotation:0}},
+            y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#94a3b8',font:{size:11}},beginAtZero:true}
           }
         }
       });
@@ -1291,6 +1409,7 @@ function selecionarTipo(tipo){
   ['entregador','supervisor'].forEach(t=>{
     const card = document.getElementById(`tipoCard_${t}`);
     if(!card) return;
+    card.setAttribute('aria-checked', t===tipo ? 'true' : 'false');
     if(t===tipo){
       const cor = t==='entregador'?'rgba(52,211,153,0.15)':'rgba(96,165,250,0.15)';
       const borda = t==='entregador'?'rgba(52,211,153,0.5)':'rgba(96,165,250,0.5)';
@@ -1306,13 +1425,14 @@ function selecionarTipo(tipo){
 }
 
 function renderPerfis(){
+  if(!ehAdmLogado()){ setPage('visao'); return; }
   // Mostra tudo direto — sem precisar clicar nos grupos
   let html = `
   ${Object.values(_perfisDB).some(u=>u.senhaVisivel) ? `<div style="background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.35);border-radius:14px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
     <div><div style="font-size:13px;font-weight:800;margin-bottom:3px;">🔓 Senhas ainda visíveis no banco</div>
     <div style="font-size:12px;color:var(--text2);line-height:1.5;">Já gerei a versão protegida de todas. Quando <b>todo mundo</b> estiver com o app atualizado, clique ao lado para apagar as senhas em texto puro do banco.</div></div>
     <button onclick="protegerSenhas()" style="background:linear-gradient(135deg,#3b6ef0,#818cf8);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;">🔒 Apagar senhas visíveis</button></div>` : ''}
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;">
+  <div class="dg-wrap" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;">
     <div style="font-size:13px;color:var(--text2);">Gerencie todos os perfis do sistema</div>
     <div style="display:flex;gap:8px;">
     <button onclick="baixarBackup()" title="Baixa um arquivo com todas as entregas e perfis"
@@ -1327,7 +1447,7 @@ function renderPerfis(){
   </div>`;
 
   // Grid com 3 colunas — uma por grupo
-  html += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;">`;
+  html += `<div class="dg-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;">`;
 
   _grupos.forEach(g=>{
     const users = Object.entries(_perfisDB).filter(([,i])=>i.tipo===g.id);
@@ -1452,6 +1572,7 @@ function abrirGrupoPerfil(grupoId){
 }
 
 function excluirPerfil(user){
+  if(!soAdm()) return;
   if(_perfisDB[user] && _perfisDB[user].tipo==='adm'){ toast('⚠️ O administrador não pode ser excluído'); return; }
   if(!confirm(`Excluir o perfil de "${user}"? Ele não vai mais conseguir entrar no app. As entregas dele continuam salvas.`)) return;
   db.ref(`perfis/${user}`).remove()
@@ -1460,6 +1581,7 @@ function excluirPerfil(user){
 }
 
 function abrirModalEditarPerfil(user, senha, tipo){
+  if(!soAdm()) return;
   const _inf = _perfisDB[user]||{};
   tipo  = _inf.tipo  || tipo;
   const modal = document.getElementById('modalEditarPerfil');
@@ -1471,16 +1593,16 @@ function abrirModalEditarPerfil(user, senha, tipo){
   div.onclick = (e)=>{ if(e.target===div) div.remove(); };
   div.innerHTML = `
     <div class="modal-box" style="width:420px;">
-      <div class="modal-title">✏️ Editar perfil</div>
+      <h2 class="modal-title">✏️ Editar perfil</h2>
       <div class="modal-sub">Altere os dados de <b>${user}</b></div>
 
       <div class="modal-field">
-        <div class="modal-label">Login</div>
+        <label class="modal-label" for="editLogin">Login</label>
         <input class="modal-input" type="text" id="editLogin" value="${escHtml(user)}" placeholder="Login" />
       </div>
 
       <div class="modal-field">
-        <div class="modal-label">Senha</div>
+        <label class="modal-label" for="editSenha">Senha</label>
         <div style="position:relative;">
           <input class="modal-input" type="text" id="editSenha" value="" placeholder="Deixe em branco para manter a senha atual" autocomplete="off" style="padding-right:40px;" />
         </div>
@@ -1488,9 +1610,9 @@ function abrirModalEditarPerfil(user, senha, tipo){
 
       ${tipo !== 'adm' ? `
       <div class="modal-field">
-        <div class="modal-label">Tipo de perfil</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
-          <div id="editTipoCard_entregador" onclick="selecionarTipoEdit('entregador')"
+        <div class="modal-label" id="editTipoRot">Tipo de perfil</div>
+        <div role="radiogroup" aria-labelledby="editTipoRot" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+          <div id="editTipoCard_entregador" role="radio" aria-checked="${tipo==='entregador'}" onclick="selecionarTipoEdit('entregador')"
             style="cursor:pointer;border-radius:12px;padding:14px;text-align:center;
             background:${tipo==='entregador'?'rgba(52,211,153,0.15)':'rgba(255,255,255,0.03)'};
             border:${tipo==='entregador'?'2px solid rgba(52,211,153,0.5)':'1.5px solid rgba(255,255,255,0.08)'};
@@ -1499,7 +1621,7 @@ function abrirModalEditarPerfil(user, senha, tipo){
             <div style="font-size:13px;font-weight:800;color:${tipo==='entregador'?'#34d399':'var(--text2)'};">Entregador</div>
             <div style="font-size:11px;color:var(--text2);margin-top:2px;">Registra entregas</div>
           </div>
-          <div id="editTipoCard_supervisor" onclick="selecionarTipoEdit('supervisor')"
+          <div id="editTipoCard_supervisor" role="radio" aria-checked="${tipo==='supervisor'}" onclick="selecionarTipoEdit('supervisor')"
             style="cursor:pointer;border-radius:12px;padding:14px;text-align:center;
             background:${tipo==='supervisor'?'rgba(96,165,250,0.15)':'rgba(255,255,255,0.03)'};
             border:${tipo==='supervisor'?'2px solid rgba(96,165,250,0.5)':'1.5px solid rgba(255,255,255,0.08)'};
@@ -1512,7 +1634,7 @@ function abrirModalEditarPerfil(user, senha, tipo){
         <input type="hidden" id="editTipo" value="${tipo}" />
       </div>` : `<input type="hidden" id="editTipo" value="adm" />`}
 
-      <div id="editPerfilErr" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:8px;"></div>
+      <div id="editPerfilErr" role="alert" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:8px;"></div>
 
       <div class="modal-actions">
         <button class="btn-cancel" onclick="document.getElementById('modalEditarPerfil').remove()">Cancelar</button>
@@ -1527,6 +1649,7 @@ function selecionarTipoEdit(tipo){
   ['entregador','supervisor'].forEach(t=>{
     const card = document.getElementById(`editTipoCard_${t}`);
     if(!card) return;
+    card.setAttribute('aria-checked', t===tipo ? 'true' : 'false');
     if(t===tipo){
       const cor = t==='entregador'?'rgba(52,211,153,0.15)':'rgba(96,165,250,0.15)';
       const borda = t==='entregador'?'rgba(52,211,153,0.5)':'rgba(96,165,250,0.5)';
@@ -1542,9 +1665,10 @@ function selecionarTipoEdit(tipo){
 }
 
 function salvarEdicaoPerfil(loginAntigo){
+  if(!soAdm()) return;
   const novoLogin = document.getElementById('editLogin').value.trim();
   const novaSenha = document.getElementById('editSenha').value.trim();
-  const novoTipo  = document.getElementById('editTipo').value;
+  let   novoTipo  = document.getElementById('editTipo').value;
   const err = document.getElementById('editPerfilErr');
   const infoAntiga = _perfisDB[loginAntigo];
   if(!infoAntiga){ err.textContent='⚠️ Perfil não encontrado.'; return; }
@@ -1552,6 +1676,8 @@ function salvarEdicaoPerfil(loginAntigo){
   if(!novoLogin){ err.textContent='⚠️ Digite um login!'; return; }
   if(LOGIN_INVALIDO.test(novoLogin)){ err.textContent='⚠️ O login não pode ter aspas, ponto, # $ [ ] / < > & ou barra.'; return; }
   if(infoAntiga.tipo==='adm' && novoLogin!==loginAntigo){ err.textContent='⚠️ O login do administrador não pode mudar.'; return; }
+  if(infoAntiga.tipo==='adm') novoTipo = 'adm';   // o ADM nunca perde o cargo
+  else if(novoTipo!=='entregador' && novoTipo!=='supervisor'){ err.textContent='⚠️ Tipo inválido.'; return; }
   if(novoLogin.toLowerCase()!==loginAntigo.toLowerCase() && Object.keys(_perfisDB).some(k=>k.toLowerCase()===novoLogin.toLowerCase())){
     err.textContent='⚠️ Já existe um perfil com esse login!'; return;
   }
@@ -1576,6 +1702,7 @@ function salvarEdicaoPerfil(loginAntigo){
 }
 
 function abrirModalNovoPerfil(){
+  if(!soAdm()) return;
   const modal = document.getElementById('modalNovoPerfil');
   if(modal){ modal.classList.add('show'); return; }
 
@@ -1586,23 +1713,23 @@ function abrirModalNovoPerfil(){
   div.onclick = (e)=>{ if(e.target===div) fecharModalNovoPerfil(); };
   div.innerHTML = `
     <div class="modal-box" style="width:420px;">
-      <div class="modal-title">＋ Novo perfil</div>
+      <h2 class="modal-title">＋ Novo perfil</h2>
       <div class="modal-sub">Preencha os dados do novo usuário</div>
 
       <div class="modal-field">
-        <div class="modal-label">Login</div>
+        <label class="modal-label" for="novoLogin">Login</label>
         <input class="modal-input" type="text" id="novoLogin" placeholder="Ex: Carlos" />
       </div>
 
       <div class="modal-field">
-        <div class="modal-label">Senha</div>
+        <label class="modal-label" for="novaSenha">Senha</label>
         <input class="modal-input" type="text" id="novaSenha" placeholder="Ex: senha123" />
       </div>
 
       <div class="modal-field">
-        <div class="modal-label">Tipo de perfil</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
-          <div id="tipoCard_entregador" onclick="selecionarTipo('entregador')"
+        <div class="modal-label" id="novoTipoRot">Tipo de perfil</div>
+        <div role="radiogroup" aria-labelledby="novoTipoRot" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+          <div id="tipoCard_entregador" role="radio" aria-checked="true" onclick="selecionarTipo('entregador')"
             style="cursor:pointer;border-radius:12px;padding:14px;text-align:center;
             background:rgba(52,211,153,0.15);border:2px solid rgba(52,211,153,0.5);
             transition:all 0.15s;user-select:none;">
@@ -1610,7 +1737,7 @@ function abrirModalNovoPerfil(){
             <div style="font-size:13px;font-weight:800;color:#34d399;">Entregador</div>
             <div style="font-size:11px;color:var(--text2);margin-top:2px;">Registra entregas</div>
           </div>
-          <div id="tipoCard_supervisor" onclick="selecionarTipo('supervisor')"
+          <div id="tipoCard_supervisor" role="radio" aria-checked="false" onclick="selecionarTipo('supervisor')"
             style="cursor:pointer;border-radius:12px;padding:14px;text-align:center;
             background:rgba(96,165,250,0.06);border:1.5px solid rgba(255,255,255,0.08);
             transition:all 0.15s;user-select:none;">
@@ -1622,7 +1749,7 @@ function abrirModalNovoPerfil(){
         <input type="hidden" id="novoTipo" value="entregador" />
       </div>
 
-      <div id="novoPerfilErr" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:8px;"></div>
+      <div id="novoPerfilErr" role="alert" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:8px;"></div>
 
       <div class="modal-actions">
         <button class="btn-cancel" onclick="fecharModalNovoPerfil()">Cancelar</button>
@@ -1638,6 +1765,7 @@ function fecharModalNovoPerfil(){
 }
 
 function criarNovoPerfil(){
+  if(!soAdm()) return;
   const login = document.getElementById('novoLogin').value.trim();
   const senha = document.getElementById('novaSenha').value.trim();
   const tipo  = document.getElementById('novoTipo').value;
@@ -1666,6 +1794,7 @@ function toggleEditSenha(user){
 }
 const LOGIN_INVALIDO = /['"<>&\\.$#\[\]\/]/;
 function salvarSenha(user){
+  if(!soAdm()) return;
   const nova = document.getElementById(`inputSenha_${user}`).value.trim();
   if(!nova){ toast('⚠️ Digite uma senha!'); return; }
   const c = novaCredencial(nova);
@@ -1694,7 +1823,7 @@ function renderEnderecosEdit(){
     </div>
     <div class="card">
       <div class="card-title">Endereços <span>Clique em ✏️ para editar</span></div>
-      <input type="text" id="buscaEndEdit" placeholder="Buscar endereço..."
+      <input type="text" id="buscaEndEdit" placeholder="Buscar endereço..." aria-label="Buscar endereço"
         oninput="filtrarEndEdit(this.value)"
         style="width:100%;background:rgba(0,0,0,0.25);border:1.5px solid rgba(255,255,255,0.1);
         border-radius:10px;padding:10px 13px;color:#f0f4ff;font-size:13px;
@@ -1719,7 +1848,7 @@ function renderEnderecosEdit(){
         <!-- Edit -->
         <div id="endForm_${i}" style="display:none;margin-top:10px;padding:12px;
           background:rgba(0,0,0,0.2);border-radius:10px;">
-          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div class="dg-end" style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:10px;">
             <div>
               <div class="modal-label">Rua</div>
               <input class="modal-input" id="endRua_${i}" value="${escHtml(e.rua)}" style="font-size:12px;padding:8px;" />
@@ -1856,13 +1985,13 @@ function renderHistorico(){
     html+=`
     <div style="margin-bottom:24px;">
       <!-- Cabeçalho do mês -->
-      <div style="display:flex;align-items:center;justify-content:space-between;
+      <div class="dg-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:8px 12px;
         margin-bottom:10px;padding:0 4px;">
         <div style="display:flex;align-items:center;gap:10px;">
           <div style="width:3px;height:18px;background:linear-gradient(180deg,#3b6ef0,#818cf8);border-radius:2px;"></div>
           <div style="font-size:15px;font-weight:800;letter-spacing:-0.3px;">${mes.label}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:16px;">
+        <div class="dg-wrap" style="display:flex;align-items:center;gap:8px 16px;">
           <button onclick="abrirFechamento('${mes.ano}-${mes.mes}')" style="background:rgba(52,211,153,0.1);color:var(--green);border:1px solid rgba(52,211,153,0.3);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;">📤 Fechamento</button>
           <div style="font-size:12px;color:var(--text2);">${totalEnts} entregas</div>
           <div style="font-size:14px;font-weight:800;color:var(--green);">${fmt(totalMes)}</div>
@@ -1880,7 +2009,7 @@ function renderHistorico(){
           const diaSemana=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()];
           const isLast=idx===mes.dias.length-1;
 
-          return `<div onclick="verDiaDetalhe('${jsStr(dia)}')"
+          return `<div class="hist-linha" onclick="verDiaDetalhe('${jsStr(dia)}')"
             style="display:flex;align-items:center;gap:16px;padding:14px 18px;cursor:pointer;
             transition:background 0.12s;border-bottom:${isLast?'none':'1px solid rgba(255,255,255,0.05)'};"
             onmouseover="this.style.background='rgba(255,255,255,0.04)'"
@@ -1952,9 +2081,9 @@ function verDiaDetalhe(dia){
     </div>
 
     <!-- Resumo por entregador — clicável para filtrar -->
-    <div style="display:flex;gap:10px;margin-bottom:16px;flex-shrink:0;">
+    <div class="dg-wrap" style="display:flex;gap:10px;margin-bottom:16px;flex-shrink:0;">
       ${Object.entries(porUser).map(([u,t])=>`
-        <div id="card_ent_${u}" onclick="filtrarDia('${u}')" style="flex:1;cursor:pointer;
+        <div id="card_ent_${u}" class="dg-card" onclick="filtrarDia('${u}')" style="flex:1;cursor:pointer;
           background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.18);
           border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;
           align-items:center;transition:all 0.15s;user-select:none;"
@@ -1966,7 +2095,7 @@ function verDiaDetalhe(dia){
           </div>
           <div style="font-size:18px;font-weight:900;color:var(--green);">${fmt(t)}</div>
         </div>`).join('')}
-      <div id="card_ent_todos" onclick="filtrarDia('todos')" style="flex:1;cursor:pointer;
+      <div id="card_ent_todos" class="dg-card" onclick="filtrarDia('todos')" style="flex:1;cursor:pointer;
         background:rgba(96,165,250,0.08);border:2px solid rgba(96,165,250,0.3);
         border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;
         align-items:center;transition:all 0.15s;user-select:none;"
@@ -2012,24 +2141,144 @@ function verDiaDetalhe(dia){
 
   document.getElementById('content').innerHTML=html;
 }
+
+// ══════════════════════════════════════════
+//  ALTO CONTRASTE + ACESSIBILIDADE (12/2026)
+//  Só muda a tela: não lê nem grava nada no banco e não mexe em quem pode o quê.
+// ══════════════════════════════════════════
+const CONTRASTE_KEY = 'routex_contraste';
+function aplicarContraste(on){
+  document.body.classList.toggle('contraste', !!on);
+  document.querySelectorAll('[onclick^="alternarContraste"]').forEach(b=>b.setAttribute('aria-pressed', on ? 'true' : 'false'));
+}
+function alternarContraste(){
+  const on = !document.body.classList.contains('contraste');
+  aplicarContraste(on);
+  try{ localStorage.setItem(CONTRASTE_KEY, on ? '1' : '0'); }catch(e){}
+  toast(on ? '☀️ Alto contraste ligado' : 'Alto contraste desligado');
+}
+(function(){
+  let salvo = null; try{ salvo = localStorage.getItem(CONTRASTE_KEY); }catch(e){}
+  const doSistema = !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches);
+  aplicarContraste(salvo == null ? doSistema : salvo === '1');
+})();
+
+(function acessibilidade(){
+  // cartões clicáveis que não são <button>: entram no Tab e são lidos como botão
+  const CLICAVEL = '[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(.modal-overlay):not(.modal-bg)';
+  const ROTULOS  = { '✕':'Fechar', '✏️':'Editar', '🗑':'Excluir', '🔄':'Atualizar', '👁️':'Mostrar senha', '☀️':'Alto contraste' };
+  const DECOR    = '.stat-icon-box,.logo-icon,.det-taxa-icon,.det-dist-icon,.hint-arrow,.hc-arr,.adm-ent-avatar,.ei,.sheet-handle';
+  function preparar(raiz){
+    if(!raiz || !raiz.querySelectorAll) return;
+    raiz.querySelectorAll(CLICAVEL).forEach(el=>{
+      if(!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      if(!el.hasAttribute('role')) el.setAttribute('role','button');
+    });
+    // botão só com símbolo (✕, ✏️, 🗑...) ganha um nome para o leitor de tela
+    raiz.querySelectorAll('button:not([aria-label])').forEach(b=>{
+      const t = (b.textContent||'').trim();
+      if(t && !/[A-Za-zÀ-ÿ0-9]/.test(t)) b.setAttribute('aria-label', b.title || ROTULOS[t] || 'Botão');
+    });
+    // campo sem rótulo usa o texto de exemplo como nome
+    raiz.querySelectorAll('input:not([type=hidden]):not([type=file]):not([aria-label])').forEach(i=>{
+      if(i.closest('label') || (i.id && document.querySelector('label[for="'+i.id+'"]'))) return;
+      if(i.placeholder) i.setAttribute('aria-label', i.placeholder.replace(/\.\.\.$/,''));
+    });
+    raiz.querySelectorAll(DECOR).forEach(d=>d.setAttribute('aria-hidden','true'));
+  }
+
+  // Enter / Espaço "tocam" no cartão focado
+  document.addEventListener('keydown', e=>{
+    if(e.key!=='Enter' && e.key!==' ') return;
+    const el = e.target;
+    if(!el || !el.matches || el.matches('button,a,input,select,textarea,[contenteditable]')) return;
+    if(el.getAttribute('role')==='button' || typeof el.onclick==='function'){ e.preventDefault(); el.click(); }
+  });
+
+  // Janelas: o foco entra, o Tab não escapa, Esc fecha e o foco volta pro lugar
+  const OV = '.modal-overlay,.modal-bg', BOX = '.modal-sheet,.modal-box';
+  const abertas = [];
+  function aoAbrir(ov){
+    if(abertas.some(a=>a.ov===ov)) return;
+    const box = ov.querySelector(BOX) || ov;
+    if(!box.hasAttribute('role')){ box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); }
+    if(!box.hasAttribute('aria-labelledby')){
+      const t = box.querySelector('.modal-title,.hist-title,h2');
+      if(t){ if(!t.id) t.id = 'tit_'+Math.random().toString(36).slice(2,8); box.setAttribute('aria-labelledby', t.id); }
+    }
+    abertas.push({ ov, antes: document.activeElement });
+    if(!box.contains(document.activeElement)){
+      if(!box.hasAttribute('tabindex')) box.tabIndex = -1;
+      try{ box.focus({ preventScroll:true }); }catch(_){}
+    }
+  }
+  function aoFechar(ov){
+    const i = abertas.findIndex(a=>a.ov===ov); if(i<0) return;
+    const volta = abertas.splice(i,1)[0].antes;
+    // não devolve o foco para campo de texto: no celular isso abriria o teclado sozinho
+    if(volta && document.body.contains(volta) && volta.offsetParent!==null && !volta.matches('input,textarea,select')){
+      try{ volta.focus({ preventScroll:true }); }catch(_){}
+    }
+  }
+  const conferir = ov => (ov.classList.contains('show') && document.body.contains(ov)) ? aoAbrir(ov) : aoFechar(ov);
+  new MutationObserver(ms=>{
+    const raizes = new Set();
+    ms.forEach(m=>{
+      if(m.type==='attributes'){ if(m.target.matches && m.target.matches(OV)) conferir(m.target); return; }
+      if(m.addedNodes.length) raizes.add(m.target);
+      m.addedNodes.forEach(n=>{ if(n.nodeType===1 && n.matches(OV)) conferir(n); });
+      m.removedNodes.forEach(n=>{ if(n.nodeType===1 && n.matches(OV)) aoFechar(n); });
+    });
+    raizes.forEach(preparar);
+  }).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){
+      const ac = document.getElementById('autocompleteList');
+      if(ac && ac.style.display==='block'){ ac.style.display='none'; e.preventDefault(); return; }
+      const topo = abertas.length && abertas[abertas.length-1].ov;
+      if(topo){ e.preventDefault(); topo.dispatchEvent(new MouseEvent('click', { bubbles:true })); }   // mesmo efeito de tocar fora da janela
+      return;
+    }
+    if(e.key==='Tab' && abertas.length){
+      const ov = abertas[abertas.length-1].ov, box = ov.querySelector(BOX) || ov;
+      const foc = [...box.querySelectorAll('button,[href],input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')]
+        .filter(x=>!x.disabled && x.offsetParent!==null);
+      if(!foc.length){ e.preventDefault(); return; }
+      const prim = foc[0], ult = foc[foc.length-1], at = document.activeElement;
+      if(!box.contains(at)){ e.preventDefault(); prim.focus(); }
+      else if(e.shiftKey && (at===prim || at===box)){ e.preventDefault(); ult.focus(); }
+      else if(!e.shiftKey && at===ult){ e.preventDefault(); prim.focus(); }
+    }
+  });
+
+  // a tela principal agora rola: a lista de sugestões acompanha o campo da rua
+  const area = document.querySelector('#pageApp .fixed-area');
+  if(area) area.addEventListener('scroll', ()=>{
+    const ac = document.getElementById('autocompleteList');
+    if(ac && ac.style.display==='block'){ ac.style.top = (document.getElementById('inputRua').getBoundingClientRect().bottom + 6) + 'px'; }
+  }, { passive:true });
+
+  preparar(document);
+})();
 </script>
 
 <!-- MODAL DETALHE ENTREGA -->
 <div class="modal-bg" id="modalDetalhe" onclick="fecharModal(event)">
-  <div class="modal-box">
-    <div class="modal-title" id="mdTitle">Entrega</div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mdTitle" aria-describedby="mdSub">
+    <h2 class="modal-title" id="mdTitle">Entrega</h2>
     <div class="modal-sub" id="mdSub"></div>
     <div class="modal-field">
-      <div class="modal-label">Rua / Avenida</div>
+      <label class="modal-label" for="mdRua">Rua / Avenida</label>
       <input class="modal-input" type="text" id="mdRua" />
     </div>
     <div class="modal-row">
       <div class="modal-field">
-        <div class="modal-label">Número</div>
+        <label class="modal-label" for="mdNumero">Número</label>
         <input class="modal-input" type="text" id="mdNumero" />
       </div>
       <div class="modal-field">
-        <div class="modal-label">Taxa (R$)</div>
+        <label class="modal-label" for="mdTaxa">Taxa (R$)</label>
         <input class="modal-input" type="number" id="mdTaxa" step="0.50" min="0" />
       </div>
     </div>

@@ -7,10 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RouteX">
-<meta name="theme-color" content="#1a2dff">
+<meta name="theme-color" content="#060a18">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.json">
 <title>RouteX</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%231a2dff'/%3E%3Cstop offset='100%25' style='stop-color:%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='100' fill='url(%23bg)'/%3E%3Ctext x='60' y='370' font-family='Arial Black,Arial' font-size='290' font-weight='900' fill='white'%3ERX%3C/text%3E%3Ccircle cx='400' cy='140' r='40' fill='%2334d399'/%3E%3Ccircle cx='400' cy='140' r='20' fill='white'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%231a2dff'/%3E%3Cstop offset='100%25' style='stop-color:%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='100' fill='url(%23bg)'/%3E%3Ctext x='60' y='370' font-family='Arial Black,Arial' font-size='290' font-weight='900' fill='white'%3ERX%3C/text%3E%3Ccircle cx='400' cy='140' r='40' fill='%2334d399'/%3E%3Ccircle cx='400' cy='140' r='20' fill='white'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,6 +373,122 @@
   .rel-total-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;}
   .rel-total-val{font-size:18px;font-weight:900;color:var(--accent);}
   body.restaurando .page{visibility:hidden;}
+
+  /* ═══════════ MELHORIAS 12/2026 — celular, acessibilidade e visual ═══════════ */
+  body{font-variant-numeric:tabular-nums;}
+  .login-label{display:block;}
+  .login-title{font-size:24px;}
+  .input-group label,.stat-label,.det-taxa-label,.det-dist-label,.perfil-label,.perfil-badge{font-size:11px;}
+  .adm-tab .tab-txt{font-size:11px;font-weight:700;letter-spacing:0.3px;}
+  .adm-tab .tab-ico{font-size:17px;line-height:1;}
+
+  /* foco visível para quem usa teclado (e campo em foco bem marcado) */
+  :focus-visible{outline:2px solid var(--accent) !important;outline-offset:2px;}
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none !important;border-color:var(--accent) !important;box-shadow:0 0 0 3px rgba(96,165,250,0.25) !important;}
+
+  /* textos de exemplo legíveis (contraste ~5:1 no fundo escuro) */
+  input::placeholder{color:#7d8a9e !important;}
+  .hint-text{color:rgba(96,165,250,0.85);}
+  .hc-arr{color:rgba(148,163,184,0.55);}
+
+  /* área de toque maior (mínimo ~44px nos botões principais) */
+  .btn-sair,.btn-adm{min-height:44px;min-width:44px;padding:0 14px;font-size:12.5px;white-space:nowrap;border-radius:11px;}
+  .chip-lanch{min-height:30px;padding:4px 12px;font-size:12px;}
+  .btn-olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:none;border:none;
+    cursor:pointer;color:var(--text2);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:10px;}
+  .det-close{width:44px;height:44px;}
+  .btn-perfil-editar{min-height:36px;padding:6px 12px;}
+  .adm-tab{min-height:54px;}
+
+  /* janela fechada sai do Tab e do leitor de tela (antes ficava só transparente) */
+  .modal-overlay{visibility:hidden;transition:opacity 0.22s,visibility 0s linear 0.22s;}
+  .modal-overlay.show{visibility:visible;transition:opacity 0.22s,visibility 0s;}
+
+  /* menos desfoque = mais leve e com menos bateria em celular simples */
+  .input-group input,.stat-card,.adm-ent-card,.adm-day-card{backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .form-card{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+
+  /* altura real da tela no celular (a barra de endereço não corta mais o rodapé) */
+  .modal-sheet{height:85vh;height:85dvh;}
+  #modalDetalhe .modal-sheet,#modalLanch .modal-sheet{height:auto;}
+
+  /* a tela principal agora rola (celular deitado, fonte grande, teclado aberto) */
+  #pageApp .fixed-area{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+  #pageApp .fixed-area::-webkit-scrollbar{display:none;}
+  #pageApp .fixed-area > *{flex-shrink:0;}  /* nada é espremido: a área rola em vez de cortar o formulário */
+
+  /* valores não quebram linha nem encostam na borda */
+  .stat-info{min-width:0;}
+  .stat-value{font-size:clamp(18px,6vw,22px);}
+  .stat-value.money{font-size:clamp(13px,4vw,18px);white-space:nowrap;}
+
+  /* aviso (toast) quebra linha em vez de sair da tela */
+  .toast{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 32px);line-height:1.4;
+    bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+  .toast.acao{display:flex;align-items:center;gap:10px;text-align:left;}
+  .toast-btn{margin-left:0;flex-shrink:0;min-height:36px;}
+
+  /* últimas entregas na tela principal (usa o espaço que ficava vazio) */
+  .ult-sec{display:flex;flex-direction:column;gap:7px;}
+  .ult-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0;}
+  .ult-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;}
+  .ult-ver{background:none;border:none;color:var(--accent);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;padding:0 6px;}
+  #ultLista{display:flex;flex-direction:column;gap:7px;}
+  .ult-vazio{font-size:13px;color:var(--text2);text-align:center;padding:16px 12px;border:1px dashed rgba(255,255,255,0.14);border-radius:var(--radius-sm);line-height:1.45;}
+
+  /* ☀️ modo alto contraste (para usar no sol) */
+  .btn-contraste{margin-left:auto;background:none;border:1px solid rgba(255,255,255,0.2);color:var(--text2);border-radius:20px;
+    padding:0 12px;min-height:30px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;}
+  body.contraste{--text:#ffffff;--text2:#d7deea;--glass:rgba(255,255,255,0.08);--glass-border:rgba(255,255,255,0.34);
+    --input-bg:#000;--accent:#93c5fd;--green:#5ef5bd;--red:#fca5a5;--yellow:#fcd34d;}
+  body.contraste .bg{background:#000;}
+  body.contraste .orb{display:none;}
+  body.contraste .stat-value.money{background:none;-webkit-text-fill-color:var(--green);color:var(--green);}
+  body.contraste input::placeholder{color:#aab6c8 !important;}
+  body.contraste .input-group input,body.contraste .login-input{border-color:rgba(255,255,255,0.5);}
+  body.contraste .modal-sheet{background:#05070f;}
+  body.contraste .hc-time,body.contraste .ac-info,body.contraste .hint-text{color:#d7deea;}
+  body.contraste .btn-contraste{color:#111;background:var(--yellow);border-color:var(--yellow);}
+
+  /* cabeçalho: nome/data longos encurtam com "…" em vez de empurrar os botões pra fora */
+  .header-row{gap:10px;}
+  .logo{min-width:0;flex:1 1 auto;}
+  .logo-text{min-width:0;display:flex;flex-direction:column;}
+  .logo-text h1,.logo-text > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .header-right{flex-shrink:0;}
+
+  /* telas até 400px: ícones um pouco menores para sobrar espaço pros valores */
+  @media (max-width:400px){
+    .stat-card{padding:12px;gap:9px;}
+    .stat-icon-box{width:34px;height:34px;font-size:16px;}
+  }
+  /* celular pequeno (até 359px) */
+  @media (max-width:359px){
+    .hint-text{display:none;}
+    .stat-card{padding:11px 10px;gap:8px;}
+    .stat-icon-box{width:30px;height:30px;font-size:15px;border-radius:9px;}
+    .input-group.num-group{flex-basis:76px;}
+    .input-group.taxa-group{flex-basis:104px;}
+    .header{padding:12px 14px 10px;}
+    .fixed-area{padding-left:12px;padding-right:12px;}
+    .btn-add{padding:12px;}
+    .btn-sair,.btn-adm{padding:0 11px;}
+    #pageAdm .logo-icon{display:none;}
+  }
+  /* celular deitado / tela baixa */
+  @media (max-height:520px){
+    .sync-bar{padding-top:3px;padding-bottom:3px;}
+    .header{padding-top:8px;padding-bottom:8px;}
+  }
+  /* tablet/PC: o painel ADM ganha mais largura */
+  @media (min-width:760px){
+    #pageAdm{max-width:720px;}
+  }
+  /* quem pediu menos animação no celular */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+  }
 </style>
 </head>
 <body>
@@ -381,32 +499,28 @@
 <!-- LOGIN -->
 <div class="page active" id="pageLogin">
   <div class="login-wrap">
-    <div class="login-logo">
+    <div class="login-logo" aria-hidden="true">
       <svg viewBox="0 0 100 100" width="48" height="48" xmlns="http://www.w3.org/2000/svg">
-        <text x="4" y="76" font-family="Arial Black,Arial" font-size="72" font-weight="900" fill="white">RX</text>
-        <circle cx="88" cy="22" r="12" fill="#34d399"/>
-        <circle cx="88" cy="22" r="6" fill="white"/>
+        <text x="5" y="74" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="white">RX</text>
+        <circle cx="87" cy="17" r="10" fill="#34d399"/>
+        <circle cx="87" cy="17" r="5" fill="white"/>
       </svg>
     </div>
-    <div class="login-title">RouteX</div>
+    <h1 class="login-title">RouteX</h1>
     <div class="login-sub">Gestão de entregas profissional</div>
     <div class="login-card">
       <div>
-        <div class="login-label">Nome</div>
+        <label class="login-label" for="loginNome">Nome</label>
         <input class="login-input" type="text" id="loginNome" placeholder="Seu nome" autocomplete="off" />
       </div>
       <div>
-        <div class="login-label">Senha</div>
+        <label class="login-label" for="loginSenha">Senha</label>
         <div style="position:relative;">
-          <input class="login-input" type="password" id="loginSenha" placeholder="••••••" style="padding-right:48px;" />
-          <button onclick="toggleSenha()" type="button"
-            style="position:absolute;right:14px;top:50%;transform:translateY(-50%);
-            background:none;border:none;cursor:pointer;padding:4px;color:var(--text2);font-size:20px;line-height:1;">
-            👁️
-          </button>
+          <input class="login-input" type="password" id="loginSenha" placeholder="••••••" style="padding-right:52px;" />
+          <button onclick="toggleSenha()" type="button" class="btn-olho" aria-label="Mostrar senha" aria-pressed="false">👁️</button>
         </div>
       </div>
-      <div class="login-err" id="loginErr"></div>
+      <div class="login-err" id="loginErr" role="alert"></div>
       <button class="btn-login" onclick="fazerLogin()">Entrar</button>
     </div>
   </div>
@@ -415,13 +529,14 @@
 <!-- APP ENTREGADOR -->
 <div class="page" id="pageApp">
   <div class="sync-bar" id="syncBar">
-    <div class="sync-dot offline" id="syncDot"></div>
-    <span id="syncText">Conectando...</span>
+    <div class="sync-dot offline" id="syncDot" aria-hidden="true"></div>
+    <span id="syncText" aria-live="polite">Conectando...</span>
+    <button type="button" class="btn-contraste" onclick="alternarContraste()" aria-pressed="false">☀️ Contraste</button>
   </div>
   <div class="header">
     <div class="header-row">
       <div class="logo">
-        <div class="logo-icon">🗺️</div>
+        <div class="logo-icon" aria-hidden="true"><svg viewBox="0 0 100 100" width="26" height="26" xmlns="http://www.w3.org/2000/svg"><text x="5" y="74" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="white">RX</text><circle cx="87" cy="17" r="10" fill="#34d399"/><circle cx="87" cy="17" r="5" fill="white"/></svg></div>
         <div class="logo-text">
           <h1 id="appNomeHeader">Entregador</h1>
           <span id="appDataHeader"></span>
@@ -439,20 +554,20 @@
       <div class="form-label">Nova entrega</div>
       <div class="input-row">
         <div class="input-group">
-          <label>Rua / Avenida</label>
-          <input type="text" id="inputRua" placeholder="Ex: Rua das Flores" autocomplete="off" />
+          <label for="inputRua">Rua / Avenida</label>
+          <input type="text" id="inputRua" placeholder="Ex: Rua das Flores" autocomplete="off" aria-controls="autocompleteList" />
         </div>
         <div class="input-group num-group">
-          <label>Número</label>
+          <label for="inputNumero">Número</label>
           <input type="text" id="inputNumero" placeholder="123" autocomplete="off" inputmode="numeric" />
         </div>
       </div>
       <div class="input-row" style="align-items:flex-end;">
         <div class="input-group taxa-group">
-          <label>Taxa (R$)</label>
+          <label for="inputTaxa">Taxa (R$)</label>
           <input type="number" id="inputTaxa" placeholder="Ex: 5,00" step="0.50" min="0" inputmode="decimal" />
         </div>
-        <div class="taxa-preview" id="taxaPreview"></div>
+        <div class="taxa-preview" id="taxaPreview" aria-live="polite"></div>
         <button class="btn-add" onclick="adicionarEntrega()">+ Registrar</button>
       </div>
     </div>
@@ -493,11 +608,18 @@
     </div>
     <input type="file" id="inputFotoCamera" accept="image/*" capture="environment" style="display:none;" onchange="lerComanda(this)" />
     <input type="file" id="inputFotoComanda" accept="image/*" style="display:none;" onchange="lerComanda(this)" />
+    <section class="ult-sec" aria-labelledby="ultTitulo">
+      <div class="ult-head">
+        <h2 class="ult-title" id="ultTitulo">Últimas de hoje</h2>
+        <button type="button" class="ult-ver" onclick="abrirHistorico()">Ver todas ›</button>
+      </div>
+      <div id="ultLista"></div>
+    </section>
   </div>
 </div>
 
 <!-- AUTOCOMPLETE — flutua por cima de tudo -->
-<div id="autocompleteList" style="
+<div id="autocompleteList" aria-label="Sugestões de endereço" style="
   display:none;
   position:fixed;
   left:16px;right:16px;
@@ -518,45 +640,46 @@
   <div class="header">
     <div class="header-row">
       <div class="logo">
-        <div class="logo-icon">⚙️</div>
+        <div class="logo-icon" aria-hidden="true">⚙️</div>
         <div class="logo-text">
           <h1 id="admNomeHeader">Painel ADM</h1>
           <span id="admDataHeader"></span>
         </div>
       </div>
       <div class="header-right">
-        <button class="btn-adm" onclick="renderAdm()" title="Atualizar">🔄</button>
+        <button class="btn-adm" type="button" onclick="alternarContraste()" title="Alto contraste" aria-label="Modo alto contraste" aria-pressed="false">☀️</button>
+        <button class="btn-adm" onclick="renderAdm()" title="Atualizar" aria-label="Atualizar">🔄</button>
         <button class="btn-sair" onclick="sair()">Sair</button>
       </div>
     </div>
   </div>
 
   <!-- ABAS DE NAVEGAÇÃO -->
-  <div class="adm-tabs">
-    <button class="adm-tab active" id="tab_dia"      onclick="trocarAbaAdm('dia')">🛵<span>Hoje</span></button>
-    <button class="adm-tab"        id="tab_historico" onclick="trocarAbaAdm('historico')">📋<span>Histórico</span></button>
-    <button class="adm-tab"        id="tab_enderecos" onclick="trocarAbaAdm('enderecos')">📍<span>Endereços</span></button>
-    <button class="adm-tab"        id="tab_perfis"    onclick="trocarAbaAdm('perfis')">👥<span>Perfis</span></button>
+  <div class="adm-tabs" role="tablist" aria-label="Seções do painel">
+    <button class="adm-tab active" id="tab_dia"      role="tab" aria-selected="true"  aria-controls="aba_dia"       onclick="trocarAbaAdm('dia')"><span class="tab-ico" aria-hidden="true">🛵</span><span class="tab-txt">Hoje</span></button>
+    <button class="adm-tab"        id="tab_historico" role="tab" aria-selected="false" aria-controls="aba_historico" onclick="trocarAbaAdm('historico')"><span class="tab-ico" aria-hidden="true">📋</span><span class="tab-txt">Histórico</span></button>
+    <button class="adm-tab"        id="tab_enderecos" role="tab" aria-selected="false" aria-controls="aba_enderecos" onclick="trocarAbaAdm('enderecos')"><span class="tab-ico" aria-hidden="true">📍</span><span class="tab-txt">Endereços</span></button>
+    <button class="adm-tab"        id="tab_perfis"    role="tab" aria-selected="false" aria-controls="aba_perfis"    onclick="trocarAbaAdm('perfis')"><span class="tab-ico" aria-hidden="true">👥</span><span class="tab-txt">Perfis</span></button>
   </div>
 
   <!-- CONTEÚDO DAS ABAS -->
   <div class="adm-scroll" id="admScroll">
 
     <!-- ABA: HOJE -->
-    <div id="aba_dia">
+    <div id="aba_dia" role="tabpanel" aria-labelledby="tab_dia">
       <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;
         letter-spacing:0.8px;margin-bottom:12px;" id="admDiaSub">Carregando...</div>
       <div id="diaAdmList"></div>
     </div>
 
     <!-- ABA: HISTÓRICO -->
-    <div id="aba_historico" style="display:none;">
+    <div id="aba_historico" role="tabpanel" aria-labelledby="tab_historico" style="display:none;">
       <div id="historicoAdmList"></div>
     </div>
 
     <!-- ABA: ENDEREÇOS -->
-    <div id="aba_enderecos" style="display:none;">
-      <input type="text" id="inputBuscaEndCard" placeholder="Buscar endereço..."
+    <div id="aba_enderecos" role="tabpanel" aria-labelledby="tab_enderecos" style="display:none;">
+      <input type="text" id="inputBuscaEndCard" placeholder="Buscar endereço..." aria-label="Buscar endereço"
         oninput="filtrarEnderecosCard(this.value)"
         style="width:100%;background:rgba(0,0,0,0.25);border:1.5px solid rgba(255,255,255,0.1);
         border-radius:10px;padding:10px 13px;color:#f0f4ff;font-size:13px;font-weight:500;
@@ -566,7 +689,7 @@
     </div>
 
     <!-- ABA: PERFIS -->
-    <div id="aba_perfis" style="display:none;">
+    <div id="aba_perfis" role="tabpanel" aria-labelledby="tab_perfis" style="display:none;">
       <div id="listaPerfiis"></div>
     </div>
 
@@ -575,8 +698,8 @@
 
 <!-- JANELA: ESCOLHER LANCHONETE -->
 <div class="modal-overlay" id="modalLanch" onclick="fecharEscolhaLanch(event)">
-  <div class="modal-sheet">
-    <div style="font-size:19px;font-weight:900;letter-spacing:-0.4px;margin-bottom:4px;">🏪 Onde você vai trabalhar?</div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="lanchTitulo">
+    <h2 id="lanchTitulo" style="font-size:19px;font-weight:900;letter-spacing:-0.4px;margin-bottom:4px;">🏪 Onde você vai trabalhar?</h2>
     <div style="font-size:12px;color:var(--text2);font-weight:500;margin-bottom:14px;line-height:1.4;">As sugestões de endereço e taxa mudam conforme a lanchonete.</div>
     <div id="lanchOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
@@ -584,15 +707,15 @@
 
 <!-- MODAL ENDEREÇOS -->
 <div class="modal-overlay" id="modalEnderecos" onclick="fecharEnderecos(event)">
-  <div class="modal-sheet" style="height:85vh;">
-    <div class="sheet-handle"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="endTitulo">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="hist-header">
-      <div class="hist-title">📍 Endereços</div>
+      <h2 class="hist-title" id="endTitulo">📍 Endereços</h2>
       <span class="hist-count" id="endCount">0</span>
     </div>
     <!-- Busca -->
     <div style="margin-bottom:12px;flex-shrink:0;">
-      <input type="text" id="inputBuscaEnd" placeholder="Buscar endereço..."
+      <input type="text" id="inputBuscaEnd" placeholder="Buscar endereço..." aria-label="Buscar endereço"
         oninput="filtrarEnderecos(this.value)"
         style="width:100%;background:rgba(0,0,0,0.25);border:1.5px solid rgba(255,255,255,0.1);
         border-radius:12px;padding:11px 14px;color:#f0f4ff;font-size:14px;font-weight:500;
@@ -603,25 +726,25 @@
 </div>
 
 <!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- MODAL HISTÓRICO -->
 <div class="modal-overlay" id="modalHistorico" onclick="fecharHistorico(event)">
-  <div class="modal-sheet">
-    <div class="sheet-handle"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="histTitulo">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="hist-header">
-      <div class="hist-title">📋 Histórico</div>
+      <h2 class="hist-title" id="histTitulo">📋 Histórico</h2>
       <span class="hist-count" id="histCount">0 entregas</span>
     </div>
     <!-- ABAS -->
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-shrink:0;">
-      <button id="abaHoje" onclick="trocarAba('hoje')"
+      <button id="abaHoje" aria-pressed="true" onclick="trocarAba('hoje')"
         style="flex:1;padding:9px;border-radius:12px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;
         background:linear-gradient(135deg,#3b6ef0,#818cf8);color:#fff;border:none;
         box-shadow:0 4px 12px rgba(59,110,240,0.35);">
         Hoje
       </button>
-      <button id="abaAnteriores" onclick="trocarAba('anteriores')"
+      <button id="abaAnteriores" aria-pressed="false" onclick="trocarAba('anteriores')"
         style="flex:1;padding:9px;border-radius:12px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;
         background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid rgba(255,255,255,0.1);">
         Dias Anteriores
@@ -633,8 +756,8 @@
 
 <!-- MODAL DETALHE -->
 <div class="modal-overlay" id="modalDetalhe" onclick="fecharDetalhe(event)">
-  <div class="modal-sheet">
-    <div class="sheet-handle"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="detBadge detAddr">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="det-topo">
       <div class="det-badge" id="detBadge">🚀 Entrega #1</div>
       <button class="det-close" onclick="fecharDetalhe()" aria-label="Fechar">✕</button>
@@ -643,11 +766,11 @@
     <!-- Edição de endereço (visível só pro ADM) -->
     <div id="detEnderecoEdit" style="display:none;margin-bottom:4px;">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
-        <input type="text" id="inputEditRua" placeholder="Nome da rua"
+        <input type="text" id="inputEditRua" placeholder="Nome da rua" aria-label="Nome da rua"
           style="flex:1;min-width:0;box-sizing:border-box;background:rgba(0,0,0,0.3);border:1.5px solid rgba(96,165,250,0.5);border-radius:10px;
           padding:9px 12px;color:#f0f4ff;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;
           outline:none;-webkit-appearance:none;" />
-        <input type="text" id="inputEditNumero" placeholder="Nº"
+        <input type="text" id="inputEditNumero" placeholder="Nº" aria-label="Número"
           style="width:70px;flex-shrink:0;box-sizing:border-box;background:rgba(0,0,0,0.3);border:1.5px solid rgba(96,165,250,0.5);border-radius:10px;
           padding:9px 10px;color:#f0f4ff;font-size:14px;font-weight:600;font-family:'Inter',sans-serif;
           outline:none;-webkit-appearance:none;" />
@@ -657,21 +780,21 @@
           style="flex:1;background:linear-gradient(135deg,#3b6ef0,#818cf8);color:#fff;border:none;
           border-radius:10px;padding:9px;font-size:13px;font-weight:800;
           font-family:'Inter',sans-serif;cursor:pointer;">✓ Salvar</button>
-        <button onclick="cancelarEditEndereco()"
+        <button onclick="cancelarEditEndereco()" aria-label="Cancelar edição do endereço"
           style="background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid rgba(255,255,255,0.1);
-          border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;
+          border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;min-width:44px;
           font-family:'Inter',sans-serif;cursor:pointer;">✕</button>
       </div>
     </div>
     <div class="det-sub" id="detSub"></div>
-    <div class="det-taxa-box" id="detTaxaBox">
-      <div class="det-taxa-icon">💵</div>
+    <div class="det-taxa-box" id="detTaxaBox" tabindex="0">
+      <div class="det-taxa-icon" aria-hidden="true">💵</div>
       <div style="flex:1;">
         <div class="det-taxa-label" id="detTaxaLabel">Taxa da entrega</div>
         <div class="det-taxa-val" id="detTaxa"></div>
         <div id="detTaxaEdit" style="display:none;margin-top:6px;">
           <div style="display:flex;gap:8px;align-items:center;">
-            <input type="number" id="inputEditTaxa" step="0.50" min="0" inputmode="decimal"
+            <input type="number" id="inputEditTaxa" step="0.50" min="0" inputmode="decimal" aria-label="Nova taxa em reais"
               style="background:rgba(0,0,0,0.3);border:1.5px solid rgba(96,165,250,0.5);border-radius:10px;
               padding:8px 12px;color:#f0f4ff;font-size:16px;font-weight:700;font-family:'Inter',sans-serif;
               outline:none;width:110px;-webkit-appearance:none;" />
@@ -679,16 +802,16 @@
               style="background:linear-gradient(135deg,#3b6ef0,#818cf8);color:#fff;border:none;
               border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;
               font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;">Salvar</button>
-            <button onclick="cancelarEditTaxa(event)"
+            <button onclick="cancelarEditTaxa(event)" aria-label="Cancelar edição da taxa"
               style="background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid rgba(255,255,255,0.1);
-              border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;
+              border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;min-width:44px;
               font-family:'Inter',sans-serif;cursor:pointer;">✕</button>
           </div>
         </div>
       </div>
     </div>
-    <div class="det-dist-box" id="detDistBox" style="display:none;">
-      <div class="det-dist-icon">📏</div>
+    <div class="det-dist-box" id="detDistBox" style="display:none;" aria-live="polite">
+      <div class="det-dist-icon" aria-hidden="true">📏</div>
       <div>
         <div class="det-dist-label" id="detDistLabel">Distância da lanchonete</div>
         <div class="det-dist-val" id="detDistVal">Calculando...</div>
@@ -702,10 +825,10 @@
 
 <!-- MODAL REL DIA -->
 <div class="modal-overlay" id="modalRelDia" onclick="fecharRelDia(event)">
-  <div class="modal-sheet">
-    <div class="sheet-handle"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="relDiaTitulo">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="hist-header">
-      <div class="hist-title" id="relDiaTitulo">📊 Relatório</div>
+      <h2 class="hist-title" id="relDiaTitulo">📊 Relatório</h2>
     </div>
     <div class="hist-scroll" id="relDiaConteudo"></div>
   </div>
@@ -771,12 +894,11 @@ const _authPronta = (async()=>{
 // ══════════════════════════════════════════
 //  USUÁRIOS
 // ══════════════════════════════════════════
-// Perfis padrão — só usados na 1ª vez (gravados em perfis/ no Firebase) ou se o banco estiver fora do ar
+// Perfis padrão — só usados na 1ª vez (gravados em perfis/ no Firebase) ou se o banco estiver fora do ar.
+// (12/2026: Andre e Jonathas saíram daqui. Quem vale é sempre a lista do banco, que o ADM edita em Perfis.)
 const PERFIS_PADRAO = {
   'adm':      { salt:'a1c4e7b2', hash:'13dff378d3182dd9ebb28bcbb8dba0a79825e4e5110baaa958dbc40ca7d596cd', tipo:'adm' },
   'Bruno':    { salt:'b2d5f8c3', hash:'256ecb07ea85de2df8a0290657d9bb146c34636e1859a7a3e4d36780df350af8', tipo:'entregador', alias:['Bruno'] },
-  'Jonathas': { salt:'c3e609d4', hash:'48f6fb66581028fe5e24b950a61ac68800545fe6068e1b8d6406a0b754da147c', tipo:'entregador', alias:['Jonathas','Entregador2'] },
-  'Andre':    { salt:'d4f71ae5', hash:'8d953eb095b8dc64c986486e2b0c050bde79e404dcc5a1628bc858c1d34d4fe1', tipo:'supervisor' },
 };
 const EMOJI_TIPO = { adm:'⚙️', entregador:'🛵', supervisor:'👀' };
 const USUARIOS = {};   // preenchido por aplicarPerfis()
@@ -976,7 +1098,12 @@ db.ref('perfis').on('value', snap=>{
 
 // Perfis antigos têm a senha em texto puro: o ADM, ao entrar, gera o hash de cada um (a senha antiga fica
 // até ele tocar em "Apagar senhas visíveis" na aba Perfis — assim celulares com versão velha do app não quebram).
+// Perfis são SÓ do ADM — ninguém mais mexe, nem no perfil do ADM.
+function ehAdm(){ return !!(usuarioAtual && USUARIOS[usuarioAtual] && USUARIOS[usuarioAtual].tipo==='adm'); }
+function soAdm(){ if(ehAdm()) return true; toast('⛔ Só o administrador pode mexer em perfis'); return false; }
+
 function migrarSenhasLegadas(){
+  if(!ehAdm()) return;
   const upd = {};
   Object.entries(USUARIOS).forEach(([login,u])=>{
     if(u.hash || u.senhaLegada==null) return;
@@ -986,6 +1113,7 @@ function migrarSenhasLegadas(){
   if(Object.keys(upd).length) db.ref('perfis').update(upd).catch(e=>console.error('Firebase (migrar senhas):', e));
 }
 function protegerSenhas(){
+  if(!soAdm()) return;
   const upd = {};
   Object.entries(USUARIOS).forEach(([login,u])=>{
     if(!u.senhaVisivel) return;
@@ -1025,7 +1153,8 @@ const ORIGEM = 'R. Amendoinzeiro, 150, Leonor, Londrina, PR';
 // ══════════════════════════════════════════
 //  UTILITÁRIOS
 // ══════════════════════════════════════════
-function fmt(v){ return 'R$ ' + (Number(v)||0).toFixed(2).replace('.', ','); }
+// R$ com ponto de milhar: 1234.5 → "R$ 1.234,50" (só aparência; o valor gravado não muda)
+function fmt(v){ const p=(Number(v)||0).toFixed(2).split('.'); return 'R$ ' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.') + ',' + p[1]; }
 
 // Escapa texto vindo do banco antes de colocar em innerHTML
 function escHtml(s){
@@ -1125,9 +1254,11 @@ function toggleSenha(){
   if(input.type === 'password'){
     input.type = 'text';
     btn.textContent = '🙈';
+    btn.setAttribute('aria-label','Ocultar senha'); btn.setAttribute('aria-pressed','true');
   } else {
     input.type = 'password';
     btn.textContent = '👁️';
+    btn.setAttribute('aria-label','Mostrar senha'); btn.setAttribute('aria-pressed','false');
   }
 }
 
@@ -1213,6 +1344,7 @@ function sair(){
   usuarioAtual=null; idAtual=null; entAtual=null; entregasLocal=[]; diaEscutando=null; tipoSessao=null;
   _lanchObrigatoria=false; document.getElementById('modalLanch').classList.remove('show'); lanchAtual=LANCH_PADRAO; document.getElementById('chipLanch').style.display='none';
   mostrarPagina('pageLogin');
+  atualizarStats();   // limpa os números e a lista da tela (o próximo a entrar não vê os do anterior)
 }
 
 function irParaAdm(){
@@ -1303,6 +1435,26 @@ function atualizarStats(){
   const soma = entregasLocal.reduce((s,e)=>s+(Number(e.taxa)||0),0);
   document.getElementById('totalEntregas').textContent = entregasLocal.length;
   document.getElementById('totalTaxas').textContent    = fmt(soma);
+  renderUltimas();
+}
+
+// Últimas 5 entregas de hoje na tela principal (só mostra; tocar abre o mesmo detalhe do histórico)
+function renderUltimas(){
+  const el = document.getElementById('ultLista'); if(!el) return;
+  const total = entregasLocal.length;
+  if(!total){ el.innerHTML = '<div class="ult-vazio">Nenhuma entrega hoje ainda.<br>Registre a primeira no formulário acima.</div>'; return; }
+  el.innerHTML = [...entregasLocal].reverse().slice(0,5).map((e,i)=>`
+    <div class="hist-card" onclick="abrirDetalhe('${jsStr(e.id)}','${jsStr(usuarioAtual)}','${hoje()}')">
+      <div class="hc-num">${total-i}</div>
+      <div class="hc-info">
+        <div class="hc-addr">${escHtml(e.rua)}</div>
+        <div class="hc-time">nº ${escHtml(e.numero)} · <span aria-hidden="true">🕐</span> ${fmtHora(e.ts)}</div>
+      </div>
+      <div class="hc-right">
+        <div class="hc-taxa">${fmt(e.taxa)}</div>
+        <div class="hc-arr" aria-hidden="true">›</div>
+      </div>
+    </div>`).join('');
 }
 
 // ══════════════════════════════════════════
@@ -1798,6 +1950,7 @@ function trocarAba(aba){
     btnAnt.style.background = 'rgba(255,255,255,0.06)';
     btnAnt.style.color = 'var(--text2)';
     btnAnt.style.border = '1px solid rgba(255,255,255,0.1)';
+    btnHoje.setAttribute('aria-pressed','true'); btnAnt.setAttribute('aria-pressed','false');
     renderHistorico();
   } else {
     btnAnt.style.background = 'linear-gradient(135deg,#3b6ef0,#818cf8)';
@@ -1806,6 +1959,7 @@ function trocarAba(aba){
     btnHoje.style.background = 'rgba(255,255,255,0.06)';
     btnHoje.style.color = 'var(--text2)';
     btnHoje.style.border = '1px solid rgba(255,255,255,0.1)';
+    btnHoje.setAttribute('aria-pressed','false'); btnAnt.setAttribute('aria-pressed','true');
     renderDiasAnteriores();
   }
 }
@@ -2483,6 +2637,7 @@ async function backupAgora(){
   catch(e){ console.error(e); toast('❌ Não consegui fazer o backup'); }
 }
 async function baixarBackup(){
+  if(!soAdm()) return;   // o backup leva os perfis junto
   try{
     const [e,p] = await Promise.all([ db.ref('entregas').once('value'), db.ref('perfis').once('value') ]);
     const dados = { app:'RouteX', geradoEm:new Date().toISOString(), entregas:e.val()||{}, perfis:perfisSemSenha(p.val()) };
@@ -2546,19 +2701,20 @@ function renderAdm(){
 let abaAdmAtiva = 'dia';
 
 function trocarAbaAdm(aba){
+  if(aba==='perfis' && !ehAdm()) aba='dia';   // aba Perfis é só do ADM
   // Esconde todas as abas
   ['dia','historico','enderecos','perfis'].forEach(a=>{
     const el = document.getElementById(`aba_${a}`);
     const btn = document.getElementById(`tab_${a}`);
     if(el) el.style.display = 'none';
-    if(btn) btn.classList.remove('active');
+    if(btn){ btn.classList.remove('active'); btn.setAttribute('aria-selected','false'); }
   });
 
   // Mostra a aba selecionada
   const abaEl = document.getElementById(`aba_${aba}`);
   const tabEl = document.getElementById(`tab_${aba}`);
   if(abaEl) abaEl.style.display = 'block';
-  if(tabEl) tabEl.classList.add('active');
+  if(tabEl){ tabEl.classList.add('active'); tabEl.setAttribute('aria-selected','true'); }
   abaAdmAtiva = aba;
 
   // Carrega dados da aba se necessário
@@ -2569,6 +2725,7 @@ function trocarAbaAdm(aba){
 }
 
 function renderPerfiis(){
+  if(!ehAdm()) return;
   const lista = document.getElementById('listaPerfiis');
   if(!lista) return;
   const users = Object.entries(USUARIOS);
@@ -2613,9 +2770,10 @@ function renderPerfiis(){
   renderLanchsAdm();
   carregarInfoBackup();
 }
-function editarPerfil(user){ document.getElementById(`form_${user}`).style.display='block'; }
+function editarPerfil(user){ if(!soAdm()) return; document.getElementById(`form_${user}`).style.display='block'; }
 function cancelarEditPerfil(user){ document.getElementById(`form_${user}`).style.display='none'; }
 function salvarPerfil(user){
+  if(!soAdm()) return;
   const novaSenha=document.getElementById(`input_senha_${user}`).value.trim();
   if(!novaSenha){ toast('⚠️ Digite uma senha!'); return; }
   const c = novaCredencial(novaSenha);
@@ -3116,6 +3274,126 @@ function toastAcao(msg, rotulo, fn, ms){
   t.append(sp,b); t.classList.add('show','acao');
   _toastTimer=setTimeout(()=>t.classList.remove('show','acao'), ms||6000);
 }
+
+// ══════════════════════════════════════════
+//  ALTO CONTRASTE + ACESSIBILIDADE (12/2026)
+//  Só muda a tela: não lê nem grava nada no banco e não mexe em quem pode o quê.
+// ══════════════════════════════════════════
+const CONTRASTE_KEY = 'routex_contraste';
+function aplicarContraste(on){
+  document.body.classList.toggle('contraste', !!on);
+  document.querySelectorAll('[onclick^="alternarContraste"]').forEach(b=>b.setAttribute('aria-pressed', on ? 'true' : 'false'));
+}
+function alternarContraste(){
+  const on = !document.body.classList.contains('contraste');
+  aplicarContraste(on);
+  try{ localStorage.setItem(CONTRASTE_KEY, on ? '1' : '0'); }catch(e){}
+  toast(on ? '☀️ Alto contraste ligado' : 'Alto contraste desligado');
+}
+(function(){
+  let salvo = null; try{ salvo = localStorage.getItem(CONTRASTE_KEY); }catch(e){}
+  const doSistema = !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches);
+  aplicarContraste(salvo == null ? doSistema : salvo === '1');
+})();
+
+(function acessibilidade(){
+  // cartões clicáveis que não são <button>: entram no Tab e são lidos como botão
+  const CLICAVEL = '[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(.modal-overlay):not(.modal-bg)';
+  const ROTULOS  = { '✕':'Fechar', '✏️':'Editar', '🗑':'Excluir', '🔄':'Atualizar', '👁️':'Mostrar senha', '☀️':'Alto contraste' };
+  const DECOR    = '.stat-icon-box,.logo-icon,.det-taxa-icon,.det-dist-icon,.hint-arrow,.hc-arr,.adm-ent-avatar,.ei,.sheet-handle';
+  function preparar(raiz){
+    if(!raiz || !raiz.querySelectorAll) return;
+    raiz.querySelectorAll(CLICAVEL).forEach(el=>{
+      if(!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      if(!el.hasAttribute('role')) el.setAttribute('role','button');
+    });
+    // botão só com símbolo (✕, ✏️, 🗑...) ganha um nome para o leitor de tela
+    raiz.querySelectorAll('button:not([aria-label])').forEach(b=>{
+      const t = (b.textContent||'').trim();
+      if(t && !/[A-Za-zÀ-ÿ0-9]/.test(t)) b.setAttribute('aria-label', b.title || ROTULOS[t] || 'Botão');
+    });
+    // campo sem rótulo usa o texto de exemplo como nome
+    raiz.querySelectorAll('input:not([type=hidden]):not([type=file]):not([aria-label])').forEach(i=>{
+      if(i.closest('label') || (i.id && document.querySelector('label[for="'+i.id+'"]'))) return;
+      if(i.placeholder) i.setAttribute('aria-label', i.placeholder.replace(/\.\.\.$/,''));
+    });
+    raiz.querySelectorAll(DECOR).forEach(d=>d.setAttribute('aria-hidden','true'));
+  }
+
+  // Enter / Espaço "tocam" no cartão focado
+  document.addEventListener('keydown', e=>{
+    if(e.key!=='Enter' && e.key!==' ') return;
+    const el = e.target;
+    if(!el || !el.matches || el.matches('button,a,input,select,textarea,[contenteditable]')) return;
+    if(el.getAttribute('role')==='button' || typeof el.onclick==='function'){ e.preventDefault(); el.click(); }
+  });
+
+  // Janelas: o foco entra, o Tab não escapa, Esc fecha e o foco volta pro lugar
+  const OV = '.modal-overlay,.modal-bg', BOX = '.modal-sheet,.modal-box';
+  const abertas = [];
+  function aoAbrir(ov){
+    if(abertas.some(a=>a.ov===ov)) return;
+    const box = ov.querySelector(BOX) || ov;
+    if(!box.hasAttribute('role')){ box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); }
+    if(!box.hasAttribute('aria-labelledby')){
+      const t = box.querySelector('.modal-title,.hist-title,h2');
+      if(t){ if(!t.id) t.id = 'tit_'+Math.random().toString(36).slice(2,8); box.setAttribute('aria-labelledby', t.id); }
+    }
+    abertas.push({ ov, antes: document.activeElement });
+    if(!box.contains(document.activeElement)){
+      if(!box.hasAttribute('tabindex')) box.tabIndex = -1;
+      try{ box.focus({ preventScroll:true }); }catch(_){}
+    }
+  }
+  function aoFechar(ov){
+    const i = abertas.findIndex(a=>a.ov===ov); if(i<0) return;
+    const volta = abertas.splice(i,1)[0].antes;
+    // não devolve o foco para campo de texto: no celular isso abriria o teclado sozinho
+    if(volta && document.body.contains(volta) && volta.offsetParent!==null && !volta.matches('input,textarea,select')){
+      try{ volta.focus({ preventScroll:true }); }catch(_){}
+    }
+  }
+  const conferir = ov => (ov.classList.contains('show') && document.body.contains(ov)) ? aoAbrir(ov) : aoFechar(ov);
+  new MutationObserver(ms=>{
+    const raizes = new Set();
+    ms.forEach(m=>{
+      if(m.type==='attributes'){ if(m.target.matches && m.target.matches(OV)) conferir(m.target); return; }
+      if(m.addedNodes.length) raizes.add(m.target);
+      m.addedNodes.forEach(n=>{ if(n.nodeType===1 && n.matches(OV)) conferir(n); });
+      m.removedNodes.forEach(n=>{ if(n.nodeType===1 && n.matches(OV)) aoFechar(n); });
+    });
+    raizes.forEach(preparar);
+  }).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){
+      const ac = document.getElementById('autocompleteList');
+      if(ac && ac.style.display==='block'){ ac.style.display='none'; e.preventDefault(); return; }
+      const topo = abertas.length && abertas[abertas.length-1].ov;
+      if(topo){ e.preventDefault(); topo.dispatchEvent(new MouseEvent('click', { bubbles:true })); }   // mesmo efeito de tocar fora da janela
+      return;
+    }
+    if(e.key==='Tab' && abertas.length){
+      const ov = abertas[abertas.length-1].ov, box = ov.querySelector(BOX) || ov;
+      const foc = [...box.querySelectorAll('button,[href],input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')]
+        .filter(x=>!x.disabled && x.offsetParent!==null);
+      if(!foc.length){ e.preventDefault(); return; }
+      const prim = foc[0], ult = foc[foc.length-1], at = document.activeElement;
+      if(!box.contains(at)){ e.preventDefault(); prim.focus(); }
+      else if(e.shiftKey && (at===prim || at===box)){ e.preventDefault(); ult.focus(); }
+      else if(!e.shiftKey && at===ult){ e.preventDefault(); prim.focus(); }
+    }
+  });
+
+  // a tela principal agora rola: a lista de sugestões acompanha o campo da rua
+  const area = document.querySelector('#pageApp .fixed-area');
+  if(area) area.addEventListener('scroll', ()=>{
+    const ac = document.getElementById('autocompleteList');
+    if(ac && ac.style.display==='block'){ ac.style.top = (document.getElementById('inputRua').getBoundingClientRect().bottom + 6) + 'px'; }
+  }, { passive:true });
+
+  preparar(document);
+})();
 
 // Tenta restaurar sessão ao carregar o app
 _perfisPromise.then(restaurarSessao);

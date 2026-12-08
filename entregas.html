@@ -1530,20 +1530,118 @@ async function abrirFoto(file){
     return await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file); });
   }
 }
+// acha o papel na foto (o maior pedaço claro) pra não ler a mesa, o dedo, a sombra em volta.
+// Se não tiver certeza (papel pequeno demais, ou a foto já é quase só papel), devolve null e usa a foto inteira.
+function acharPapel(bmp){
+  try{
+    const W0 = bmp.width||bmp.naturalWidth, H0 = bmp.height||bmp.naturalHeight;
+    const esc = 200/Math.max(W0,H0), w = Math.max(1,Math.round(W0*esc)), h = Math.max(1,Math.round(H0*esc)), N = w*h;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently:true }); x.filter = 'grayscale(1)'; x.drawImage(bmp, 0, 0, w, h);
+    const d = x.getImageData(0,0,w,h).data, g = new Uint8Array(N), hist = new Array(256).fill(0);
+    for(let i=0,j=0;i<d.length;i+=4,j++){ g[j] = d[i]; hist[d[i]]++; }
+    // separa claro de escuro pelo ponto que melhor divide a foto (método de Otsu)
+    let soma = 0; for(let t=0;t<256;t++) soma += t*hist[t];
+    let sB = 0, wB = 0, melhor = 0, lim = 128;
+    for(let t=0;t<256;t++){ wB += hist[t]; if(!wB) continue; const wF = N-wB; if(!wF) break; sB += t*hist[t];
+      const mB = sB/wB, mF = (soma-sB)/wF, v = wB*wF*(mB-mF)*(mB-mF); if(v > melhor){ melhor = v; lim = t; } }
+    const vis = new Uint8Array(N); let maior = null;
+    for(let p=0;p<N;p++){
+      if(vis[p] || g[p] <= lim) continue;
+      let n=0, x0=w, y0=h, x1=0, y1=0; const pilha = [p]; vis[p] = 1;
+      while(pilha.length){
+        const q = pilha.pop(), qx = q%w, qy = (q/w)|0; n++;
+        if(qx<x0) x0=qx; if(qx>x1) x1=qx; if(qy<y0) y0=qy; if(qy>y1) y1=qy;
+        if(qx>0   && !vis[q-1] && g[q-1]>lim){ vis[q-1]=1; pilha.push(q-1); }
+        if(qx<w-1 && !vis[q+1] && g[q+1]>lim){ vis[q+1]=1; pilha.push(q+1); }
+        if(qy>0   && !vis[q-w] && g[q-w]>lim){ vis[q-w]=1; pilha.push(q-w); }
+        if(qy<h-1 && !vis[q+w] && g[q+w]>lim){ vis[q+w]=1; pilha.push(q+w); }
+      }
+      if(!maior || n > maior.n) maior = { n, x0, y0, x1, y1 };
+    }
+    if(!maior) return null;
+    const caixa = (maior.x1-maior.x0+1)*(maior.y1-maior.y0+1);
+    if(maior.n < 0.12*N || caixa > 0.9*N) return null;
+    const m = 0.03*Math.max(w,h);
+    const sx = Math.max(0, (maior.x0-m)/esc), sy = Math.max(0, (maior.y0-m)/esc);
+    return { sx, sy, sw: Math.min(W0-sx, (maior.x1-maior.x0+1+2*m)/esc), sh: Math.min(H0-sy, (maior.y1-maior.y0+1+2*m)/esc) };
+  }catch(e){ return null; }
+}
+// mede quanto a comanda está torta na foto (até 8° pra cada lado): testa vários ângulos e fica com o que deixa
+// as linhas de texto mais "retas" (a tinta se concentra em poucas linhas). Devolve 0 se não der pra medir.
+function anguloTorto(bmp, corte){
+  try{
+    const k = corte || { sx:0, sy:0, sw:bmp.width||bmp.naturalWidth, sh:bmp.height||bmp.naturalHeight };
+    const esc = 600/Math.max(k.sw,k.sh), w = Math.max(1,Math.round(k.sw*esc)), h = Math.max(1,Math.round(k.sh*esc));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently:true }); x.filter = 'grayscale(1)'; x.drawImage(bmp, k.sx, k.sy, k.sw, k.sh, 0, 0, w, h);
+    const b = document.createElement('canvas'); b.width = w; b.height = h;
+    const bx = b.getContext('2d', { willReadFrequently:true }); bx.filter = 'blur(6px)'; bx.drawImage(c, 0, 0);
+    const g = x.getImageData(0,0,w,h).data, f = bx.getImageData(0,0,w,h).data;
+    let xs = [], ys = [];
+    for(let y=0;y<h;y++) for(let i=0;i<w;i++){ const p = (y*w+i)*4; if(g[p] < f[p]-30){ xs.push(i-w/2); ys.push(y-h/2); } }
+    if(xs.length < 200) return 0;
+    const passo = Math.ceil(xs.length/30000);
+    if(passo > 1){ xs = xs.filter((_,i)=>i%passo===0); ys = ys.filter((_,i)=>i%passo===0); }
+    const off = Math.ceil(Math.hypot(w,h)/2) + 1, hist = new Float64Array(2*off+1);
+    const nota = a=>{
+      const s = Math.sin(a*Math.PI/180), co = Math.cos(a*Math.PI/180); hist.fill(0);
+      for(let i=0;i<xs.length;i++) hist[Math.round(ys[i]*co - xs[i]*s) + off]++;
+      let t = 0; for(let i=0;i<hist.length;i++) t += hist[i]*hist[i]; return t;
+    };
+    let melhor = 0, nm = nota(0);
+    for(let a=-8;a<=8;a+=0.5){ const v = nota(a); if(v > nm){ nm = v; melhor = a; } }
+    for(let a=melhor-0.4;a<=melhor+0.4;a+=0.1){ const v = nota(a); if(v > nm){ nm = v; melhor = a; } }
+    return Math.abs(melhor) < 0.3 ? 0 : melhor;
+  }catch(e){ return 0; }
+}
+// recorta o papel e endireita a foto uma vez só (no máximo 2600px, pra não pesar no celular)
+function endireitar(bmp, corte, graus){
+  if(!corte && !graus) return bmp;
+  const k = corte || { sx:0, sy:0, sw:bmp.width||bmp.naturalWidth, sh:bmp.height||bmp.naturalHeight };
+  const esc = Math.min(1, 2600/Math.max(k.sw,k.sh)), w = k.sw*esc, h = k.sh*esc, a = -graus*Math.PI/180;
+  const W = Math.round(Math.abs(w*Math.cos(a)) + Math.abs(h*Math.sin(a))), H = Math.round(Math.abs(w*Math.sin(a)) + Math.abs(h*Math.cos(a)));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
+  x.translate(W/2, H/2); x.rotate(a); x.drawImage(bmp, k.sx, k.sy, k.sw, k.sh, -w/2, -h/2, w, h);
+  return c;
+}
 // modo 'cinza': tira a cor e reforça o contraste
 // modo 'plano': também apaga sombras e manchas de luz (foto tirada na mão, com dedo, papel dobrado)
-function prepararFoto(bmp, modo, maxLado){
-  const w0 = bmp.width||bmp.naturalWidth, h0 = bmp.height||bmp.naturalHeight;
+// modo 'limiar': deixa só preto e branco, comparando cada ponto com a vizinhança (comanda apagada ou fraca)
+// corte (opcional): pedaço da foto onde está o papel, pra não ler a mesa em volta
+function prepararFoto(bmp, modo, maxLado, corte){
+  const k = corte || { sx:0, sy:0, sw:bmp.width||bmp.naturalWidth, sh:bmp.height||bmp.naturalHeight };
+  const w0 = k.sw, h0 = k.sh;
   const esc = maxLado/Math.max(w0,h0);
   const w = Math.round(w0*esc), h = Math.round(h0*esc);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently:true });
   ctx.filter = 'grayscale(1)';
-  ctx.drawImage(bmp, 0, 0, w, h);
+  ctx.drawImage(bmp, k.sx, k.sy, k.sw, k.sh, 0, 0, w, h);
+  c._k = k; c._esc = esc;   // pra saber onde cada palavra lida fica na foto original
   ctx.filter = 'none';
-  if(modo === 'cinza'){
+  if(modo === 'cinza' || modo === 'limiar'){
     const id = ctx.getImageData(0,0,w,h), d = id.data;
     for(let i=0;i<d.length;i+=4){ const v = Math.max(0,Math.min(255,(d[i]-128)*1.35+128)); d[i]=d[i+1]=d[i+2]=v; }
+    if(modo === 'limiar'){
+      // soma acumulada: a média de qualquer quadrado da foto sai na hora
+      const W = w+1, I = new Float64Array(W*(h+1));
+      for(let y=0;y<h;y++){ let lin=0; for(let x=0;x<w;x++){ lin += d[(y*w+x)*4]; I[(y+1)*W+x+1] = I[y*W+x+1] + lin; } }
+      const r = Math.max(8, Math.round(Math.max(w,h)/40));
+      const g = new Uint8Array(w*h);
+      for(let y=0;y<h;y++){
+        const y0 = Math.max(0,y-r), y1 = Math.min(h-1,y+r);
+        for(let x=0;x<w;x++){
+          const x0 = Math.max(0,x-r), x1 = Math.min(w-1,x+r);
+          const n = (x1-x0+1)*(y1-y0+1);
+          const soma = I[(y1+1)*W+x1+1] - I[y0*W+x1+1] - I[(y1+1)*W+x0] + I[y0*W+x0];
+          g[y*w+x] = d[(y*w+x)*4]*n < soma*0.8 ? 0 : 255;   // mais escuro que a vizinhança = tinta
+        }
+      }
+      for(let j=0;j<g.length;j++){ const k=j*4; d[k]=d[k+1]=d[k+2]=g[j]; }
+    }
     ctx.putImageData(id,0,0);
     return c;
   }
@@ -1563,7 +1661,7 @@ function prepararFoto(bmp, modo, maxLado){
   return c;
 }
 const _PREFIXOS_LOG = { 'R':'Rua','RR':'Rua','V':'Avenida','VV':'Avenida','AY':'Avenida','AW':'Avenida','RUA':'Rua','AV':'Avenida','AVENIDA':'Avenida','AL':'Alameda','ALAMEDA':'Alameda','TV':'Travessa','TRAVESSA':'Travessa',
-  'PCA':'Praca','PRACA':'Praca','PÇA':'Praca','ROD':'Rodovia','RODOVIA':'Rodovia','EST':'Estrada','ESTRADA':'Estrada' };
+  'PCA':'Praca','PRACA':'Praca','PÇA':'Praca','GUA':'Rua','KUA':'Rua','RVA':'Rua','ROD':'Rodovia','RODOVIA':'Rodovia','EST':'Estrada','ESTRADA':'Estrada' };
 const _NUM_TOK = '(?=[0-9OoBSsgIl]*[0-9])[0-9OoBSsgIl]{1,5}|S\\/?N';
 // o leitor confunde letras com números ("B48" por "848", "o,00" por "0,00")
 function _numLimpo(tok){
@@ -1572,16 +1670,27 @@ function _numLimpo(tok){
   const exato = /^\d+$/.test(tok);
   return { n: tok.replace(/[Oo]/g,'0').replace(/B/g,'8').replace(/[Ss]/g,'5').replace(/g/g,'9').replace(/[Il]/g,'1'), exato };
 }
+// taxa lida: "6,00" é certeza; "g,00" / "B,00" é dúvida (o leitor confunde 8 e 9 com letras)
+function _taxaDe(tok){
+  const t = String(tok||'').replace(',', '.');
+  const exata = /^\d{1,3}\.\d{2}$/.test(t);
+  const base = t.replace(/[Oo]/g,'0').replace(/[Ss]/g,'5').replace(/[Il]/g,'1').replace(/B/g,'8');
+  const alts = [...new Set([base.replace(/g/g,'9'), base.replace(/g/g,'8')])]
+    .map(parseFloat).filter(v=>isFinite(v) && v>0 && v<=1000);
+  return alts.length ? { v:alts[0], alts, exata } : null;
+}
 // lê UM texto da comanda: acha rua, número e taxa
 function analisarComanda(texto){
-  const linhas = String(texto||'').split(/\r?\n/).map(l=>l.replace(/[|_¢@]/g,' ').replace(/\s{2,}/g,' ').trim()).filter(Boolean);
-  const out = { rua:'', numero:'', numExato:false, taxa:null, taxas:[], ruaParcial:'', numTok:'' };
+  const linhas = String(texto||'').split(/\r?\n/).map(l=>l.replace(/[|_¢@]/g,' ').replace(/\s{2,}/g,' ').trim().replace(/^[^A-Za-zÀ-ÿ0-9(]+/,'')).filter(Boolean);
+  const out = { rua:'', numero:'', numExato:false, taxa:null, taxas:[], taxasDuvida:[], ruaParcial:'', numTok:'' };
   const reNome = /N[o0]me\s*[:;>]/i;
   const reOutroCampo = /^(bairro|cep|cidade|telefone|fone|tel\b|obs|cod|cliente|entrega|qtde|descri)/i;
-  const reRuaNum = new RegExp('^(?:(RR?|RUA|AV|VV?|AY|AW|AVENIDA|AL|ALAMEDA|TV|TRAVESSA|PCA|PRACA|PÇA|ROD|RODOVIA|EST|ESTRADA)[.,]?\\s+)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\\s.\\-\']{2,}?)[,\\s]+(?:N[º°o.]?\\s*)?('+_NUM_TOK+')(?![A-Za-z0-9])','i');
-  const reComplemento = /^(frente|esquina|prox\w*|em frente|apto?s?|ap\.?|apartamento|bloco|bl\.?|casa|fundos|sala|loja|cj\.?|conjunto|andar|sobrado|ref|referencia|obs)\b/i;
+  const reRuaNum = new RegExp('^(?:(RR?|RUA|GUA|KUA|RVA|AV|VV?|AY|AW|AVENIDA|AL|ALAMEDA|TV|TRAVESSA|PCA|PRACA|PÇA|ROD|RODOVIA|EST|ESTRADA)[.,:]?\\s+)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\\s.\\-\']{2,}?)[,\\s]+(?:N[º°o.]?\\s*)?('+_NUM_TOK+')(?![A-Za-z0-9])','i');
+  const reComplemento = /^(frente|esquina|prox\w*|em frente|a[pb]t[o0]?s?|ap\.?|apartamento|bloco|bl\.?|casa|fundos|sala|loja|cj\.?|conjunto|andar|sobrado|ref|referencia|obs)\b/i;
+  // linhas de valores e de dados do pedido nunca são o endereço ("Valor a Pagar 31", mesmo mal lido "Paoar")
+  const reNaoEnd = /\b(valor|pagar|paoar|pagal|t[o0]tal|sub-?t[o0]t\w*|troco|desconto|voucher|cnpj|cpf|pedido|data|hora|cep|cidade|qtde|atendente)\b/i;
   function tentar(l, exigirPrefixo){
-    if(reComplemento.test(l)) return false;
+    if(reComplemento.test(l) || reNaoEnd.test(l)) return false;
     const m = l.match(reRuaNum);
     if(!m) return false;
     if(!m[1] && reComplemento.test(m[2])) return false;
@@ -1589,33 +1698,52 @@ function analisarComanda(texto){
     const nl = _numLimpo(m[3]); if(!nl) return false;
     let nome = m[2].replace(/[\s,.\-]+$/,'').replace(/\s{2,}/g,' ').trim();
     if(nome.replace(/\s/g,'').length < 3) return false;
+    // nome de rua de verdade tem pelo menos uma palavra de 4+ letras com vogal; sem "Rua/Av" na frente,
+    // também não pode ser quase só pedacinhos ("BE N CHE" é sujeira da foto, não rua)
+    const pals = nome.split(/\s+/), letras = p=>p.replace(/[^A-Za-zÀ-ÿ]/g,'').length;
+    if(!pals.some(p=>letras(p)>=4 && /[aeiouáéíóúâêôãõ]/i.test(p))) return false;
+    if(!m[1] && pals.filter(p=>letras(p)<=2).length*2 > pals.length) return false;
     out.rua = (m[1] ? (_PREFIXOS_LOG[m[1].toUpperCase()]||'Rua') + ' ' : '') + nome;
     out.numero = nl.n; out.numExato = nl.exato; out.numTok = m[3];
     return true;
   }
+  // comandas que escrevem "End.:", "Endereço:", "Endereço de entrega:" antes da rua: tira o rótulo
+  const reRotuloEnd = /^(?:end(?:ere[cç]o|er)?|logradouro)\b\s*\.?\s*(?:de\s+entrega\s*)?[:;.]?\s*/i;
+  const comRotulo = [];
+  linhas.forEach((l,i)=>{
+    const m = l.match(reRotuloEnd);
+    if(m && m[0].length < l.length && /[:;.]|ere|logr/i.test(m[0])){ linhas[i] = l.slice(m[0].length); comRotulo.push(i); }
+  });
   let achou = false;
-  // 1) endereço = linha logo abaixo de "Nome:" (com ou sem a palavra Rua)
+  // o endereço da própria lanchonete costuma vir no topo: o do cliente vem depois de "Nome:" / "Cliente:"
   const iNome = linhas.findIndex(l=>reNome.test(l));
-  if(iNome >= 0){
+  const iCli = iNome >= 0 ? iNome : linhas.findIndex(l=>/^cliente\b/i.test(l));
+  const naOrdem = idxs => iCli < 0 ? idxs : idxs.filter(i=>i>iCli).concat(idxs.filter(i=>i<=iCli));
+  const todas = linhas.map((_,i)=>i);
+  // 0) linha com rótulo de endereço
+  for(const i of naOrdem(comRotulo)){ if(tentar(linhas[i], false)){ achou = true; break; } }
+  // 1) endereço = linha logo abaixo de "Nome:" (com ou sem a palavra Rua)
+  if(!achou && iNome >= 0){
     for(let k=iNome+1; k<=iNome+2 && k<linhas.length && !achou; k++){
       if(reOutroCampo.test(linhas[k])) break;
       achou = tentar(linhas[k], false);
     }
   }
   // 2) qualquer linha que comece com Rua / R. / Av. ...
-  if(!achou){ for(const l of linhas){ if(tentar(l, true)){ achou = true; break; } } }
+  if(!achou){ for(const i of naOrdem(todas)){ if(tentar(linhas[i], true)){ achou = true; break; } } }
   // 3) sem "Nome:" e sem "Rua": linha de texto + número, de preferência logo acima de "Bairro"
   if(!achou){
     const ruim = /[:]|R\$|\d[.,]\d|\bx\b/i;
-    const iB = linhas.findIndex(l=>/bairro/i.test(l));
+    const iB = linhas.findIndex((l,i)=>/bairro/i.test(l) && i>iCli);
     const cand = [];
     if(iB>0) cand.push(linhas[iB-1]);
-    linhas.forEach(l=>cand.push(l));
+    if(iB>1) cand.push(linhas[iB-2]);
+    naOrdem(todas).forEach(i=>cand.push(linhas[i]));
     for(const l of cand){ if(!ruim.test(l) && !reOutroCampo.test(l) && tentar(l,false)){ achou = true; break; } }
   }
   // 4) achou a rua mas o número foi comido na leitura: guarda só como reserva
   if(!achou){
-    const reSoRua = /^(RR?|RUA|AV|VV?|AY|AW|AVENIDA|AL|ALAMEDA|TV|TRAVESSA|PCA|PRACA|PÇA|ROD|RODOVIA|EST|ESTRADA)[.,]?\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.'\-]{3,})$/i;
+    const reSoRua = /^(RR?|RUA|GUA|KUA|RVA|AV|VV?|AY|AW|AVENIDA|AL|ALAMEDA|TV|TRAVESSA|PCA|PRACA|PÇA|ROD|RODOVIA|EST|ESTRADA)[.,:]?\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.'\-]{3,})$/i;
     for(const l of linhas){ if(reComplemento.test(l)) continue; const m = l.match(reSoRua); if(m){
         let nome = m[2].trim(), tok = '';
         const pal = nome.split(/\s+/);
@@ -1624,16 +1752,26 @@ function analisarComanda(texto){
         out.ruaParcial = (_PREFIXOS_LOG[m[1].toUpperCase()]||'Rua')+' '+nome; out.numTok = tok; break;
       } }
   }
-  // taxa: "(+) Tx.Entrega: 6,00" e também "Bairro: TAXA 6,00"
-  const reTaxa1 = /(?:T[xX]\.?|Taxa(?:\s+de)?)\s*Entr\w*\.?\s*[:;]?\s*R?\$?\s*([0-9OoSs]{1,3}[.,][0-9Oo]{2})/i;
-  const reTaxa2 = /TAXA\s*R?\$?\s*(\d{1,3}[.,]\d{2})/i;
-  const aNum = s=>parseFloat(s.replace(/[Oo]/g,'0').replace(/[Ss]/g,'5').replace(',','.'));
-  for(const l of linhas){
-    let m = l.match(reTaxa1);
-    if(m){ const v=aNum(m[1]); if(isFinite(v)&&v>0&&v<=1000) out.taxas.push(v); continue; }
-    m = l.match(reTaxa2);
-    if(m){ const v=aNum(m[1]); if(isFinite(v)&&v>0&&v<=1000) out.taxas.push(v); }
-  }
+  // taxa: "(+) Tx.Entrega: 6,00", "Taxa de entrega R$ 6,00", "Bairro: TAXA 6,00", "Frete: 6,00"
+  const VAL = '([0-9OoSsgBIl]{1,3}[.,][0-9OoSsg]{2})(?![0-9])';
+  // ao lado do rótulo da taxa, aceita também valor com o último dígito comido ("7,9"): entra como dúvida, pra conferir
+  const VALT = '([0-9OoSsgBIl]{1,3}[.,][0-9OoSsg]{1,2})(?![0-9])';
+  const ROT = '(?:(?:^|[^A-Za-z])[TtIl1][xX]\\s*\\.?\\s*|Taxa\\s*(?:de\\s*)?)Entr\\w*\\.?';   // também "Ix.Entrega" (T lido como I)
+  const reRotTaxa = new RegExp(ROT, 'i');
+  const reTaxas = [
+    new RegExp(ROT + '\\s*[:;]?\\s*(?:R\\s?\\$)?\\s*' + VALT, 'i'),
+    new RegExp('TAXA\\s*[:;]?\\s*(?:R\\s?\\$)?\\s*' + VALT, 'i'),
+    new RegExp('\\b(?:Frete|Entrega)\\s*[:;]\\s*(?:R\\s?\\$)?\\s*' + VAL, 'i')
+  ];
+  const reSoValor = new RegExp('^(?:R\\s?\\$)?\\s*' + VAL + '\\s*$', 'i');
+  linhas.forEach((l,i)=>{
+    let m = null;
+    for(const re of reTaxas){ m = l.match(re); if(m) break; }
+    if(!m && reRotTaxa.test(l) && i+1 < linhas.length) m = linhas[i+1].match(reSoValor);   // o valor caiu na linha de baixo
+    if(!m) return;
+    const t = _taxaDe(m[1]); if(!t) return;
+    if(t.exata) out.taxas.push(t.v); else out.taxasDuvida.push(t);
+  });
   if(out.taxas.length) out.taxa = out.taxas[0];
   return out;
 }
@@ -1642,22 +1780,97 @@ function consolidarLeituras(lista){
   const chave = s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
   const mais = (itens, peso)=>{ const mp=new Map(); itens.forEach(it=>{ const k=it.k; const o=mp.get(k)||{k,v:it.v,p:0}; o.p+=(peso?peso(it):1); if(it.pref) o.v=it.v; mp.set(k,o); });
     return [...mp.values()].sort((a,b)=>b.p-a.p)[0]; };
-  const out = { rua:'', numero:'', taxa:null };
+  const out = { rua:'', numero:'', numExato:false, taxa:null, taxaExata:false, taxaAlts:[] };
   const ruas = lista.filter(r=>r.rua).map(r=>({k:chave(r.rua), v:r.rua, pref:false}));
   // pra cada grupo de ruas iguais, o texto com menos "pedacinhos" soltos (ex.: "TAVARE S") ganha
   if(ruas.length){
-    const g = mais(ruas);
+    // no empate, vale mais a leitura que parece endereço: com "Rua/Av" na frente e palavra comprida
+    const g = mais(ruas, it=>1 + (temPrefixoLog(it.v) ? 0.5 : 0) + (it.v.split(' ').some(p=>p.length>=6) ? 0.25 : 0));
     const iguais = ruas.filter(x=>x.k===g.k).map(x=>x.v);
     iguais.sort((a,b)=>a.split(' ').filter(p=>p.length===1).length - b.split(' ').filter(p=>p.length===1).length);
     out.rua = iguais[0];
   }
   if(!out.rua){ const p = lista.map(r=>r.ruaParcial).find(Boolean); if(p) out.rua = p; }
   const nums = lista.filter(r=>r.numero).map(r=>({k:r.numero, v:r.numero, e:r.numExato}));
-  if(nums.length){ const g = mais(nums, it=>it.e?3:1); out.numero = g.v; }
+  if(nums.length){ const g = mais(nums, it=>it.e?3:1); out.numero = g.v; out.numExato = nums.some(x=>x.k===g.k && x.e); }
   const taxas = [];
   lista.forEach(r=>(r.taxas||[]).forEach(v=>taxas.push({k:v.toFixed(2),v})));
-  if(taxas.length){ out.taxa = mais(taxas).v; }
+  if(taxas.length){ out.taxa = mais(taxas).v; out.taxaExata = true; out.taxaAlts = [out.taxa]; }
+  else {
+    const dv = [];
+    lista.forEach(r=>(r.taxasDuvida||[]).forEach(t=>dv.push({k:t.v.toFixed(2), v:t.v, alts:t.alts})));
+    if(dv.length){ const g = mais(dv); out.taxa = g.v; out.taxaAlts = (dv.find(x=>x.k===g.k)||{}).alts || [g.v]; }
+  }
   return out;
+}
+// ── confere a leitura com as entregas que você já fez nessa lanchonete ──
+// Só lê o histórico que já está no aparelho (o mesmo das sugestões de endereço). Não grava nada.
+function _ruaBase(s){
+  return removerAcentos(String(s||'')).toUpperCase()
+    .replace(/^(RUA|R|AVENIDA|AV|ALAMEDA|AL|TRAVESSA|TV|PRACA|PCA|RODOVIA|ROD|ESTRADA|EST)\b\.?\s*/, '')
+    .replace(/[^A-Z0-9]/g, '');
+}
+function _distancia(a, b){
+  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+  let ant = Array.from({length:n+1}, (_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const cur = [i];
+    for(let j=1;j<=n;j++) cur[j] = Math.min(ant[j]+1, cur[j-1]+1, ant[j-1] + (a[i-1]===b[j-1] ? 0 : 1));
+    ant = cur;
+  }
+  return ant[n];
+}
+function _maisComum(pares){   // [[valor, peso], ...] → valor de maior peso
+  const mp = new Map(); pares.forEach(([v,p])=>mp.set(v, (mp.get(v)||0) + (p||1)));
+  let melhor = null, pm = -1; mp.forEach((p,v)=>{ if(p>pm){ pm=p; melhor=v; } }); return melhor;
+}
+function corrigirPeloHistorico(r){
+  const de = { rua:false, numero:false, taxa:false };
+  const lista = Object.values((typeof enderecoHistorico==='object' && enderecoHistorico) || {}).filter(e=>e && e.rua);
+  if(!lista.length) return de;
+  // agrupa as entregas antigas por rua
+  const grupos = new Map();
+  lista.forEach(e=>{ const k = _ruaBase(e.rua); if(k.length<3) return;
+    const g = grupos.get(k) || { k, nome:e.rua, itens:[] }; if(e.rua.length > g.nome.length) g.nome = e.rua; g.itens.push(e); grupos.set(k, g); });
+  let g = null, taxaHist = null;
+  const lida = _ruaBase(r.rua);
+  if(lida.length >= 3){
+    // quantas letras trocadas cabem: nome curto, só 1 ("Jacarand" → Jacaranda); nome longo, até 3
+    let melhor = null, segundo = Infinity;
+    grupos.forEach(gr=>{
+      const d = _distancia(lida, gr.k);
+      if(!melhor || d < melhor.d){ segundo = melhor ? melhor.d : segundo; melhor = { d, gr }; }
+      else if(d < segundo) segundo = d;
+    });
+    const tam = Math.max(lida.length, melhor ? melhor.gr.k.length : 0);
+    const cabe = tam <= 8 ? 1 : tam <= 13 ? 2 : 3;
+    // só troca se for parecida o bastante E for a única tão parecida (rua nova com nome parecido fica como foi lida)
+    if(melhor && (melhor.d === 0 || (melhor.d <= cabe && melhor.d < segundo))) g = melhor.gr;
+  }
+  if(g){
+    de.rua = g.k !== lida;
+    r.rua = g.nome;
+    // número mal lido (com letra no meio): só corrige se só houver UM número parecido nessa rua
+    if(r.numero && !r.numExato){
+      const n = String(r.numero);
+      const cands = [...new Set(g.itens.map(e=>String(e.numero||'')))].filter(x=>/^\d+$/.test(x) && x.length===n.length && _distancia(x,n)<=1);
+      if(cands.length === 1 && cands[0] !== n){ r.numero = cands[0]; de.numero = true; }
+    }
+    const doNum = r.numero ? g.itens.find(e=>String(e.numero)===String(r.numero) && Number(e.taxa)>0) : null;
+    taxaHist = doNum ? Number(doNum.taxa) : _maisComum(g.itens.filter(e=>Number(e.taxa)>0).map(e=>[Number(e.taxa), e.count]));
+  }
+  if(r.taxa == null && taxaHist){ r.taxa = taxaHist; de.taxa = true; }
+  else if(r.taxa != null && !r.taxaExata){
+    // taxa meio apagada ("g,00"): fica com a opção que bate com o histórico
+    const alts = r.taxaAlts && r.taxaAlts.length ? r.taxaAlts : [r.taxa];
+    if(taxaHist && alts.includes(taxaHist)) r.taxa = taxaHist;
+    else {
+      const conhecidas = new Set(lista.map(e=>Number(e.taxa)).filter(v=>v>0));
+      const ok = alts.filter(v=>conhecidas.has(v));
+      if(ok.length === 1) r.taxa = ok[0];
+    }
+  }
+  return de;
 }
 const _MESMA = (a,b)=> a.rua && b.rua && a.numero && a.numero===b.numero &&
   a.rua.toUpperCase().replace(/[^A-Z0-9]/g,'')===b.rua.toUpperCase().replace(/[^A-Z0-9]/g,'') && a.taxa!=null && a.taxa===b.taxa;
@@ -1707,6 +1920,59 @@ async function refinarNumero(worker, canvas, data, r){
   }catch(e){ console.warn('refinar número:', e); }
   finally{ try{ await worker.setParameters({ tessedit_char_whitelist:'' }); }catch(_){} }
 }
+// A taxa fica no bloco dos totais ("Sub-Total", "(+) Tx.Entrega", "Valor a Pagar"), no fim da comanda,
+// onde o papel costuma estar curvado e a letra fica pequena na foto. Acha esse bloco pelas palavras já
+// lidas, recorta a faixa e lê de novo ampliada. Só procura a taxa nessa releitura.
+async function lerFaixaTotais(worker, bmp, vistas, papel, leituras, textos){
+  try{
+    const W = bmp.width||bmp.naturalWidth, H = bmp.height||bmp.naturalHeight;
+    // pistas, mesmo mal lidas: "Sub-Tot", "Total", "Pagal" (Pagar), "VOUCHER", "Desconto", "Tx.", "Entr..."
+    const reAncora = /sub.?t|t[o0]ta|t[o0]t\b|pag|vouch|descon|t[xX]\.|entr/i;
+    const py0 = papel ? papel.sy : 0, ph = papel ? papel.sh : H;
+    let faixas = [];
+    for(const v of vistas){
+      if(!v.k || !v.esc) continue;
+      for(const wd of v.words){
+        const t = wd.text || '';
+        if(t.replace(/[^A-Za-z]/g,'').length < 3 || !reAncora.test(t)) continue;
+        const b = wd.bbox, h = Math.max(4, b.y1-b.y0);
+        const y0 = v.k.sy + (b.y0 - 5*h)/v.esc, y1 = v.k.sy + (b.y1 + 4*h)/v.esc;
+        const embaixo = (y0+y1)/2 > py0 + 0.45*ph;     // os totais ficam na parte de baixo
+        faixas.push({ y0, y1, p: (/t[xX]\.|entr/i.test(t) ? 2 : 1) + (embaixo ? 2 : 0) });
+      }
+    }
+    // junta as faixas que se encostam e fica com as 2 que têm mais pistas
+    faixas.sort((a,b)=>a.y0-b.y0);
+    const juntas = [];
+    for(const f of faixas){ const u = juntas[juntas.length-1]; if(u && f.y0 <= u.y1){ u.y1 = Math.max(u.y1, f.y1); u.p += f.p; } else juntas.push({ ...f }); }
+    juntas.sort((a,b)=>b.p-a.p);
+    const tentar = juntas.slice(0,2);
+    // sem pista nenhuma: a metade de baixo do papel inteira
+    if(!tentar.some(f=>f.y1 > py0 + 0.6*ph)) tentar.push({ y0: py0 + 0.45*ph, y1: py0 + ph, p:0 });
+    // os totais ficam alinhados à direita: corta a parte da esquerda (onde costuma ter rabisco, dedo, carimbo)
+    const px = papel ? papel.sx : 0, pw = papel ? papel.sw : W;
+    const sx = px + 0.25*pw, sw = 0.75*pw;
+    // no máximo 3 releituras pequenas, pra não demorar no celular
+    let vezes = 0;
+    for(const [i, f] of tentar.entries()){
+      const y0 = Math.max(0, f.y0), y1 = Math.min(H, f.y1);
+      if(y1 - y0 < 8) continue;
+      const corte = { sx, sy:y0, sw, sh:y1-y0 };
+      for(const modo of (i === 0 ? ['cinza','plano'] : ['cinza'])){
+        if(++vezes > 3) return;
+        try{ await worker.setParameters({ tessedit_pageseg_mode:'6', preserve_interword_spaces:'1' }); }catch(_){}
+        // foto pequena (ex.: veio pelo WhatsApp) é ampliada; foto grande da câmera é lida com todo o detalhe
+        const { data } = await worker.recognize(prepararFoto(bmp, modo, 1400, corte));
+        textos.push(data.text);
+        const r = analisarComanda(data.text);
+        if(r.taxas.length || r.taxasDuvida.length){
+          leituras.push({ rua:'', numero:'', numExato:false, taxa:r.taxa, taxas:r.taxas, taxasDuvida:r.taxasDuvida, ruaParcial:'', numTok:'' });
+          if(r.taxas.length) return;
+        }
+      }
+    }
+  }catch(e){ console.warn('faixa dos totais:', e); }
+}
 async function lerComanda(input){
   const file = input.files && input.files[0];
   input.value = '';
@@ -1717,15 +1983,18 @@ async function lerComanda(input){
   const msg = t=>{ lbl.textContent = t; };
   cardC.classList.add('ocupado'); cardG.classList.add('ocupado'); msg('⏳ Lendo...');
   try{
-    const [worker, bmp] = await Promise.all([ obterWorker(), abrirFoto(file) ]);
-    // tenta primeiro o jeito mais rápido; só refaz com outros tratamentos da foto se a leitura vier incompleta
-    const planos = [ ['cinza',1280,'6'], ['plano',1280,'4'], ['cinza',1600,'6'] ];
-    const leituras = []; const textos = [];
-    for(const [modo,lado,psm] of planos){
+    const [worker, foto] = await Promise.all([ obterWorker(), abrirFoto(file) ]);
+    const leituras = []; const textos = []; const vistas = [];
+    // recorta o papel e endireita a comanda torta uma vez; todas as leituras usam essa versão
+    const corte0 = acharPapel(foto);
+    const bmp = endireitar(foto, corte0, anguloTorto(foto, corte0));
+    const papel = null;
+    async function ler(modo, lado, psm, corte){
       try{ await worker.setParameters({ tessedit_pageseg_mode:psm, preserve_interword_spaces:'1' }); }catch(_){}
-      const canvas = prepararFoto(bmp, modo, lado);
+      const canvas = prepararFoto(bmp, modo, lado, corte);
       const { data } = await worker.recognize(canvas);
       textos.push(data.text);
+      vistas.push({ words: data.words || [], k: canvas._k, esc: canvas._esc });
       const r = analisarComanda(data.text);
       if(r.rua && r.numTok && !r.numExato && /\d/.test(r.numTok)) await refinarNumero(worker, canvas, data, r);
       else if(!r.rua && r.ruaParcial && r.numTok){      // número tão mal lido que nem virou número ("gsz")
@@ -1733,11 +2002,29 @@ async function lerComanda(input){
         if(r.numExato){ r.rua = r.ruaParcial; r.ruaParcial = ''; }
       }
       leituras.push(r);
+      return r;
+    }
+    // tenta primeiro o jeito mais rápido; só refaz com outros tratamentos da foto se a leitura vier incompleta
+    const planos = [ ['cinza',1280,'6'], ['plano',1280,'4'], ['cinza',1600,'6'] ];
+    for(const [modo,lado,psm] of planos){
+      const r = await ler(modo, lado, psm);
       if(leituraConfiavel(r)) break;
       if(leituras.length>=2 && _MESMA(consolidarLeituras([leituras[leituras.length-2]]), consolidarLeituras([r]))) break;
     }
+    let r = consolidarLeituras(leituras);
+    // taxa não lida (letra pequena, papel torto ou curvado no fim da comanda): relê só a faixa dos totais, ampliada
+    if(r.taxa==null || !r.taxaExata){
+      await lerFaixaTotais(worker, bmp, vistas, papel, leituras, textos);
+      r = consolidarLeituras(leituras);
+    }
+    let de = corrigirPeloHistorico(r);
+    // ainda faltando rua ou taxa (comanda apagada, fraca): última tentativa só com preto e branco, só no papel
+    if(!r.rua || r.taxa==null){
+      await ler('limiar', 1600, '6', papel);
+      r = consolidarLeituras(leituras);
+      de = corrigirPeloHistorico(r);
+    }
     window._ocrTextos = textos;
-    const r = consolidarLeituras(leituras);
     if(!r.rua && r.taxa==null){ toast('⚠️ Não consegui ler a comanda. Tente outra foto, mais reta e com luz.'); return; }
     if(r.rua){
       document.getElementById('inputRua').value    = removerAcentos(r.rua);
@@ -1749,7 +2036,13 @@ async function lerComanda(input){
       t.dispatchEvent(new Event('input'));
     }
     const faltou = [!r.rua && 'o endereço', r.rua && !r.numero && 'o número', r.taxa==null && 'a taxa'].filter(Boolean).join(' e ');
-    toast(faltou ? `⚠️ Não achei ${faltou}. Confira e complete.` : '📷 Li a comanda! Confira e toque em Registrar.');
+    const avisos = [];
+    if(de.taxa) avisos.push('a taxa veio da última entrega nessa rua');
+    else if(r.taxa!=null && !r.taxaExata) avisos.push('a taxa estava apagada');
+    if(de.numero) avisos.push('o número estava apagado');
+    toast(faltou ? `⚠️ Não achei ${faltou}. Confira e complete.`
+         : avisos.length ? `📷 Li a comanda, mas ${avisos.join(' e ')}. Confira antes de registrar.`
+         : '📷 Li a comanda! Confira e toque em Registrar.');
     document.getElementById(r.rua ? 'inputTaxa' : 'inputRua').scrollIntoView({block:'center',behavior:'smooth'});
   }catch(e){
     console.error('Ler comanda:', e);

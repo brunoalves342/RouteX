@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -429,27 +429,15 @@
   .toast.acao{display:flex;align-items:center;gap:10px;text-align:left;}
   .toast-btn{margin-left:0;flex-shrink:0;min-height:36px;}
 
-  /* últimas entregas na tela principal (usa o espaço que ficava vazio) */
-  .ult-sec{display:flex;flex-direction:column;gap:7px;}
-  .ult-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0;}
-  .ult-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;}
-  .ult-ver{background:none;border:none;color:var(--accent);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;padding:0 6px;}
-  #ultLista{display:flex;flex-direction:column;gap:7px;}
-  .ult-vazio{font-size:13px;color:var(--text2);text-align:center;padding:16px 12px;border:1px dashed rgba(255,255,255,0.14);border-radius:var(--radius-sm);line-height:1.45;}
-
-  /* ☀️ modo alto contraste (para usar no sol) */
-  .btn-contraste{margin-left:auto;background:none;border:1px solid rgba(255,255,255,0.2);color:var(--text2);border-radius:20px;
-    padding:0 12px;min-height:30px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;}
-  body.contraste{--text:#ffffff;--text2:#d7deea;--glass:rgba(255,255,255,0.08);--glass-border:rgba(255,255,255,0.34);
-    --input-bg:#000;--accent:#93c5fd;--green:#5ef5bd;--red:#fca5a5;--yellow:#fcd34d;}
-  body.contraste .bg{background:#000;}
-  body.contraste .orb{display:none;}
-  body.contraste .stat-value.money{background:none;-webkit-text-fill-color:var(--green);color:var(--green);}
-  body.contraste input::placeholder{color:#aab6c8 !important;}
-  body.contraste .input-group input,body.contraste .login-input{border-color:rgba(255,255,255,0.5);}
-  body.contraste .modal-sheet{background:#05070f;}
-  body.contraste .hc-time,body.contraste .ac-info,body.contraste .hint-text{color:#d7deea;}
-  body.contraste .btn-contraste{color:#111;background:var(--yellow);border-color:var(--yellow);}
+  /* histórico: uma aba por lanchonete (as entregas de cada lugar não se misturam) */
+  #histLanchs{display:none;gap:8px;margin-bottom:10px;flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
+  #histLanchs::-webkit-scrollbar{display:none;}
+  .hl-aba{flex:1 0 auto;min-height:40px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;
+    cursor:pointer;white-space:nowrap;background:rgba(255,255,255,0.04);color:var(--text2);border:1px solid rgba(255,255,255,0.12);}
+  .hl-aba.on{background:rgba(96,165,250,0.14);color:var(--accent);border-color:rgba(96,165,250,0.6);}
+  /* painel ADM: escolher a lanchonete (Hoje, Histórico, Endereços) */
+  #admLanchs{display:none;gap:8px;padding:10px 16px 0;flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
+  #admLanchs::-webkit-scrollbar{display:none;}
 
   /* cabeçalho: nome/data longos encurtam com "…" em vez de empurrar os botões pra fora */
   .header-row{gap:10px;}
@@ -480,6 +468,21 @@
   @media (max-height:520px){
     .sync-bar{padding-top:3px;padding-bottom:3px;}
     .header{padding-top:8px;padding-bottom:8px;}
+  }
+  /* teclado aberto (a tela fica baixa): tudo mais justo para as caixas da comanda continuarem à vista */
+  @media (max-height:520px){
+    #pageApp .header{padding-top:6px;padding-bottom:6px;}
+    #pageApp .logo-text{flex-direction:row;align-items:center;gap:8px;}
+    #pageApp #appDataHeader{display:none;}
+    #pageApp .logo-text h1{flex:0 1 auto;min-width:3em;}
+    #pageApp .chip-lanch{margin-top:0;align-self:center;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
+    #pageApp .fixed-area{padding-top:8px;gap:8px;}
+    #pageApp .form-label{display:none;}
+    #pageApp .form-card{padding:10px 12px;gap:7px;}
+    #pageApp .input-group input{padding-top:9px;padding-bottom:9px;}
+    #pageApp .btn-add{padding-top:10px;padding-bottom:10px;}
+    #pageApp .stats{gap:8px;}
+    #pageApp .stat-card{padding-top:8px;padding-bottom:8px;}
   }
   /* tablet/PC: o painel ADM ganha mais largura */
   @media (min-width:760px){
@@ -531,7 +534,6 @@
   <div class="sync-bar" id="syncBar">
     <div class="sync-dot offline" id="syncDot" aria-hidden="true"></div>
     <span id="syncText" aria-live="polite">Conectando...</span>
-    <button type="button" class="btn-contraste" onclick="alternarContraste()" aria-pressed="false">☀️ Contraste</button>
   </div>
   <div class="header">
     <div class="header-row">
@@ -608,13 +610,6 @@
     </div>
     <input type="file" id="inputFotoCamera" accept="image/*" capture="environment" style="display:none;" onchange="lerComanda(this)" />
     <input type="file" id="inputFotoComanda" accept="image/*" style="display:none;" onchange="lerComanda(this)" />
-    <section class="ult-sec" aria-labelledby="ultTitulo">
-      <div class="ult-head">
-        <h2 class="ult-title" id="ultTitulo">Últimas de hoje</h2>
-        <button type="button" class="ult-ver" onclick="abrirHistorico()">Ver todas ›</button>
-      </div>
-      <div id="ultLista"></div>
-    </section>
   </div>
 </div>
 
@@ -647,7 +642,6 @@
         </div>
       </div>
       <div class="header-right">
-        <button class="btn-adm" type="button" onclick="alternarContraste()" title="Alto contraste" aria-label="Modo alto contraste" aria-pressed="false">☀️</button>
         <button class="btn-adm" onclick="renderAdm()" title="Atualizar" aria-label="Atualizar">🔄</button>
         <button class="btn-sair" onclick="sair()">Sair</button>
       </div>
@@ -661,6 +655,7 @@
     <button class="adm-tab"        id="tab_enderecos" role="tab" aria-selected="false" aria-controls="aba_enderecos" onclick="trocarAbaAdm('enderecos')"><span class="tab-ico" aria-hidden="true">📍</span><span class="tab-txt">Endereços</span></button>
     <button class="adm-tab"        id="tab_perfis"    role="tab" aria-selected="false" aria-controls="aba_perfis"    onclick="trocarAbaAdm('perfis')"><span class="tab-ico" aria-hidden="true">👥</span><span class="tab-txt">Perfis</span></button>
   </div>
+  <div id="admLanchs" role="group" aria-label="Lanchonete"></div>
 
   <!-- CONTEÚDO DAS ABAS -->
   <div class="adm-scroll" id="admScroll">
@@ -736,6 +731,7 @@
       <h2 class="hist-title" id="histTitulo">📋 Histórico</h2>
       <span class="hist-count" id="histCount">0 entregas</span>
     </div>
+    <div id="histLanchs" role="group" aria-label="Lanchonete"></div>
     <!-- ABAS -->
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-shrink:0;">
       <button id="abaHoje" aria-pressed="true" onclick="trocarAba('hoje')"
@@ -976,10 +972,15 @@ function lanchonetesMudaram(){
   if(usuarioAtual && tipoSessao==='entregador'){
     if(!LANCHS[lanchAtual]){ lanchAtual = LANCH_PADRAO; usarHistoricoDaLanch(); }
     atualizarChipLanch();
+    atualizarStats();
     if(document.getElementById('modalLanch').classList.contains('show')) renderEscolhaLanch();
   }
   const pa = document.getElementById('pageAdm');
   if(tipoSessao==='adm' && abaAdmAtiva==='perfis' && pa && pa.classList.contains('active')) renderLanchsAdm();
+  if(usuarioAtual && tipoSessao!=='entregador' && pa && pa.classList.contains('active')){
+    if(abaAdmAtiva!=='perfis' && admSeparando()!==_admSepVisto){ _enderecoCardCarregado=false; trocarAbaAdm(abaAdmAtiva); }
+    else renderAdmLanchs();
+  }
 }
 function atualizarChipLanch(){
   const chip = document.getElementById('chipLanch'); if(!chip) return;
@@ -993,6 +994,7 @@ function definirLanch(id){
   try{ localStorage.setItem('routex_lanch_'+usuarioAtual, lanchAtual); }catch(e){}
   usarHistoricoDaLanch();
   atualizarChipLanch();
+  atualizarStats();
 }
 // chamada quando o entregador entra: decide se mostra a janela
 async function prepararLanchonete(porLogin){
@@ -1002,7 +1004,7 @@ async function prepararLanchonete(porLogin){
   const salvo = lanchSalva();
   if(listaLanchs().length <= 1){ definirLanch(LANCH_PADRAO); return; }
   lanchAtual = LANCHS[salvo] ? salvo : LANCH_PADRAO;
-  usarHistoricoDaLanch(); atualizarChipLanch();
+  usarHistoricoDaLanch(); atualizarChipLanch(); atualizarStats();
   if(porLogin || !LANCHS[salvo]) abrirEscolhaLanch(true);
 }
 function abrirEscolhaLanch(obrigatoria){
@@ -1432,30 +1434,24 @@ setInterval(verificarVirouDia, 30000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) verificarVirouDia(); });
 
 function atualizarStats(){
-  const soma = entregasLocal.reduce((s,e)=>s+(Number(e.taxa)||0),0);
-  document.getElementById('totalEntregas').textContent = entregasLocal.length;
+  const lista = entregasDaLanchAtual();
+  const soma = lista.reduce((s,e)=>s+(Number(e.taxa)||0),0);
+  document.getElementById('totalEntregas').textContent = lista.length;
   document.getElementById('totalTaxas').textContent    = fmt(soma);
-  renderUltimas();
 }
 
-// Últimas 5 entregas de hoje na tela principal (só mostra; tocar abre o mesmo detalhe do histórico)
-function renderUltimas(){
-  const el = document.getElementById('ultLista'); if(!el) return;
-  const total = entregasLocal.length;
-  if(!total){ el.innerHTML = '<div class="ult-vazio">Nenhuma entrega hoje ainda.<br>Registre a primeira no formulário acima.</div>'; return; }
-  el.innerHTML = [...entregasLocal].reverse().slice(0,5).map((e,i)=>`
-    <div class="hist-card" onclick="abrirDetalhe('${jsStr(e.id)}','${jsStr(usuarioAtual)}','${hoje()}')">
-      <div class="hc-num">${total-i}</div>
-      <div class="hc-info">
-        <div class="hc-addr">${escHtml(e.rua)}</div>
-        <div class="hc-time">nº ${escHtml(e.numero)} · <span aria-hidden="true">🕐</span> ${fmtHora(e.ts)}</div>
-      </div>
-      <div class="hc-right">
-        <div class="hc-taxa">${fmt(e.taxa)}</div>
-        <div class="hc-arr" aria-hidden="true">›</div>
-      </div>
-    </div>`).join('');
+// ── Entregas separadas por lanchonete (12/2026) ──
+// Só muda o que aparece na tela: nada é gravado, movido ou apagado.
+// Entrega sem o campo "lanchonete" (as antigas) conta como Fátima.
+function lanchDe(e){ return (e && e.lanchonete) || LANCH_PADRAO; }
+function lanchsParaSeparar(){
+  const ids = listaLanchs().map(l=>l.id);
+  entregasLocal.forEach(e=>{ const id = lanchDe(e); if(!ids.includes(id)) ids.push(id); });
+  return ids;
 }
+function separarPorLanch(){ return lanchsParaSeparar().length > 1; }
+function daLanch(lista, id){ return separarPorLanch() ? lista.filter(e=>e && lanchDe(e)===id) : lista; }
+function entregasDaLanchAtual(){ return daLanch(entregasLocal, lanchAtual); }
 
 // ══════════════════════════════════════════
 //  LER COMANDA POR FOTO
@@ -1827,6 +1823,8 @@ function mostrarSugestoes(texto){
   const input = document.getElementById('inputRua');
   const rect  = input.getBoundingClientRect();
   el.style.top = (rect.bottom + 6) + 'px';
+  const vv = window.visualViewport, fundoTela = vv ? vv.height + vv.offsetTop : window.innerHeight;
+  el.style.maxHeight = Math.max(110, Math.min(250, fundoTela - rect.bottom - 14)) + 'px';
 
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   _sugestoesAtuais = resultados;
@@ -1936,6 +1934,21 @@ document.getElementById('inputTaxa').addEventListener('keydown', e=>{ if(e.key==
 //  HISTÓRICO
 // ══════════════════════════════════════════
 let abaAtiva = 'hoje';
+let histLanch = LANCH_PADRAO;   // lanchonete que o histórico está mostrando
+
+function renderAbasLanchHist(){
+  const box = document.getElementById('histLanchs'); if(!box) return;
+  const ids = lanchsParaSeparar();
+  if(ids.length <= 1){ box.style.display='none'; box.innerHTML=''; return; }
+  if(!ids.includes(histLanch)) histLanch = lanchAtual;
+  box.style.display='flex';
+  box.innerHTML = ids.map(id=>`<button type="button" class="hl-aba${id===histLanch?' on':''}" aria-pressed="${id===histLanch}" onclick="trocarLanchHist('${jsStr(id)}')">🏪 ${escHtml(nomeLanch(id))}</button>`).join('');
+}
+function trocarLanchHist(id){
+  histLanch = id;
+  renderAbasLanchHist();
+  trocarAba(abaAtiva);
+}
 
 function trocarAba(aba){
   sairModoRota();
@@ -1967,6 +1980,8 @@ function trocarAba(aba){
 function abrirHistorico(){
   sairModoRota();
   abaAtiva = 'hoje';
+  histLanch = lanchAtual;   // abre sempre na lanchonete onde está trabalhando
+  renderAbasLanchHist();
   // reseta visual das abas
   trocarAba('hoje');
   document.getElementById('modalHistorico').classList.add('show');
@@ -2101,13 +2116,13 @@ async function abrirRotaMultipla(){
 }
 
 function renderHistorico(){
-  const lista = entregasLocal;
+  const lista = daLanch(entregasLocal, histLanch);
   const total = lista.length;
   document.getElementById('histCount').textContent = total+(total===1?' entrega':' entregas');
   const el = document.getElementById('histScroll');
   if(total===0){
     sairModoRota();
-    el.innerHTML=`<div class="hist-empty"><div class="ei">📋</div><p>Nenhuma entrega hoje.</p></div>`;
+    el.innerHTML=`<div class="hist-empty"><div class="ei">📋</div><p>Nenhuma entrega hoje${separarPorLanch() ? '<br>em '+escHtml(nomeLanch(histLanch)) : ''}.</p></div>`;
     return;
   }
   // some da seleção quem foi excluído
@@ -2167,7 +2182,7 @@ function renderDiasAnteriores(){
   Promise.all(meusAliases.map(a=>db.ref(`entregas/${a}`).once('value'))).then(snaps=>{
     const allDias = {};
     snaps.forEach(sn=>{ Object.entries(sn.val()||{}).forEach(([dia,ents])=>{ allDias[dia]=Object.assign(allDias[dia]||{}, ents); }); });
-    const diasAnt = Object.keys(allDias).sort().reverse().filter(d=>d!==hoje() && dentrodoMes(d));
+    const diasAnt = Object.keys(allDias).sort().reverse().filter(d=>d!==hoje() && dentrodoMes(d) && daLanch(Object.values(allDias[d]), histLanch).length);
 
     document.getElementById('histCount').textContent = diasAnt.length + (diasAnt.length===1?' dia':' dias');
 
@@ -2177,7 +2192,7 @@ function renderDiasAnteriores(){
     }
 
     el.innerHTML = diasAnt.map(dia=>{
-      const lista = Object.values(allDias[dia]).sort((a,b)=>a.ts-b.ts);
+      const lista = daLanch(Object.values(allDias[dia]), histLanch).sort((a,b)=>a.ts-b.ts);
       const soma  = lista.reduce((s,e)=>s+(Number(e.taxa)||0),0);
       const total = lista.length;
       return `<div class="adm-day-card" onclick="verDiaEntregador('${jsStr(dia)}')">
@@ -2197,7 +2212,7 @@ function verDiaEntregador(dia){
   const meusAliases = USUARIOS[usuarioAtual].alias || [usuarioAtual];
   Promise.all(meusAliases.map(a=>db.ref(`entregas/${a}/${dia}`).once('value').then(sn=>({a, d:sn.val()||{}})))).then(res=>{
     const lista = [];
-    res.forEach(({a,d})=>Object.values(d).forEach(e=>{ if(e&&e.ts) lista.push({...e,_owner:a}); }));
+    res.forEach(({a,d})=>Object.values(d).forEach(e=>{ if(e&&e.ts&&(!separarPorLanch()||lanchDe(e)===histLanch)) lista.push({...e,_owner:a}); }));
     lista.sort((x,y)=>x.ts-y.ts);
     const total = lista.length;
     const soma  = lista.reduce((s,e)=>s+(Number(e.taxa)||0),0);
@@ -2251,7 +2266,7 @@ function abrirDetalhe(id, user, data){
     idAtual  = id;
     entAtual = { ...e, _user: user, _data: data };
 
-    const lista = user===usuarioAtual ? entregasLocal : [];
+    const lista = user===usuarioAtual ? daLanch(entregasLocal, lanchDe(e)) : [];
     const num   = lista.findIndex(x=>String(x.id)===String(id))+1 || '?';
 
     document.getElementById('detBadge').textContent = '🚀 Entrega #'+num;
@@ -2700,6 +2715,34 @@ function renderAdm(){
 // ── Navegação por abas no ADM ──
 let abaAdmAtiva = 'dia';
 
+// ── Painel ADM: entregas separadas por lanchonete (12/2026) ──
+// Só muda o que aparece na tela. "Todas" mostra tudo junto, como era antes.
+let admLanch = (()=>{ try{ return localStorage.getItem('routex_adm_lanch') || LANCH_PADRAO; }catch(e){ return LANCH_PADRAO; } })();
+let _admSepVisto = null;
+function admSeparando(){ return listaLanchs().length > 1; }
+function admLanchValida(){ if(admLanch!=='todas' && !LANCHS[admLanch]) admLanch = LANCH_PADRAO; return admLanch; }
+function filtraAdm(lista){
+  admLanchValida();
+  return (!admSeparando() || admLanch==='todas') ? lista : lista.filter(e=>e && lanchDe(e)===admLanch);
+}
+function nomeAdmLanch(){ return admLanch==='todas' ? 'Todas as lanchonetes' : nomeLanch(admLanch); }
+function sufixoAdmLanch(){ return admSeparando() ? ' · ' + nomeAdmLanch() : ''; }
+function renderAdmLanchs(){
+  const box = document.getElementById('admLanchs'); if(!box) return;
+  _admSepVisto = admSeparando();
+  if(!_admSepVisto || abaAdmAtiva==='perfis'){ box.style.display='none'; box.innerHTML=''; return; }
+  admLanchValida();
+  const ops = listaLanchs().map(l=>({ id:l.id, txt:'🏪 '+l.nome })).concat([{ id:'todas', txt:'Todas' }]);
+  box.style.display='flex';
+  box.innerHTML = ops.map(o=>`<button type="button" class="hl-aba${o.id===admLanch?' on':''}" aria-pressed="${o.id===admLanch}" onclick="trocarAdmLanch('${jsStr(o.id)}')">${escHtml(o.txt)}</button>`).join('');
+}
+function trocarAdmLanch(id){
+  admLanch = id;
+  try{ localStorage.setItem('routex_adm_lanch', id); }catch(e){}
+  _enderecoCardCarregado = false;
+  trocarAbaAdm(abaAdmAtiva);
+}
+
 function trocarAbaAdm(aba){
   if(aba==='perfis' && !ehAdm()) aba='dia';   // aba Perfis é só do ADM
   // Esconde todas as abas
@@ -2716,6 +2759,7 @@ function trocarAbaAdm(aba){
   if(abaEl) abaEl.style.display = 'block';
   if(tabEl){ tabEl.classList.add('active'); tabEl.setAttribute('aria-selected','true'); }
   abaAdmAtiva = aba;
+  renderAdmLanchs();
 
   // Carrega dados da aba se necessário
   if(aba === 'enderecos' && !_enderecoCardCarregado) carregarEnderecosCard();
@@ -2800,7 +2844,7 @@ function renderDiaCard(){
 function renderDiaBody(dadosEnt,entregadores){
   let totalGeral=0, html='';
   entregadores.forEach(user=>{
-    const lista=dadosEnt[user]||[]; const soma=lista.reduce((s,e)=>s+(Number(e.taxa)||0),0); totalGeral+=soma;
+    const lista=filtraAdm(dadosEnt[user]||[]); const soma=lista.reduce((s,e)=>s+(Number(e.taxa)||0),0); totalGeral+=soma;
     html+=`<div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;"
       onclick="verEntregadorHoje('${user}')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -2816,7 +2860,7 @@ function renderDiaBody(dadosEnt,entregadores){
     <span style="font-size:20px;font-weight:900;color:var(--green);">${fmt(totalGeral)}</span>
   </div>`;
   const d=new Date();
-  document.getElementById('admDiaSub').textContent=`${fmtData(hoje())} · ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+  document.getElementById('admDiaSub').textContent=`${fmtData(hoje())} · ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}${sufixoAdmLanch()}`;
   document.getElementById('diaAdmList').innerHTML=html;
 }
 
@@ -2837,13 +2881,13 @@ function abrirFechamento(ym){
         const d = all[a]||{};
         Object.keys(d).forEach(dia=>{
           if(dia.slice(0,7)!==ym) return;
-          Object.values(d[dia]||{}).forEach(e=>{ if(!e) return; n++; soma += Number(e.taxa)||0; dias.add(dia); });
+          filtraAdm(Object.values(d[dia]||{})).forEach(e=>{ if(!e) return; n++; soma += Number(e.taxa)||0; dias.add(dia); });
         });
       });
       if(n){ linhas.push({ user, n, soma, dias:dias.size }); totEnt += n; totVal += soma; }
     });
     const [yy,mm] = ym.split('-'); const nomeMes = `${NOMES_MES_G[parseInt(mm)-1]} ${yy}`;
-    document.getElementById('relDiaTitulo').textContent = `📤 Fechamento — ${nomeMes}`;
+    document.getElementById('relDiaTitulo').textContent = `📤 Fechamento — ${nomeMes}${sufixoAdmLanch()}`;
     let html = '';
     if(!linhas.length){
       html = `<div class="hist-empty"><div class="ei">📅</div><p>Nenhuma entrega em ${nomeMes}.</p></div>`;
@@ -2861,7 +2905,7 @@ function abrirFechamento(ym){
           <button onclick="enviarFechamentoZap()" style="flex:1;background:linear-gradient(135deg,#059669,#34d399);color:#04130d;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:800;font-family:'Inter',sans-serif;cursor:pointer;">💬 WhatsApp</button>
           <button onclick="window.print()" style="flex:1;background:rgba(96,165,250,0.12);color:var(--accent);border:1px solid rgba(96,165,250,0.3);border-radius:12px;padding:12px;font-size:13px;font-weight:800;font-family:'Inter',sans-serif;cursor:pointer;">📄 Salvar PDF</button>
         </div>`;
-      window._fechTexto = `*RouteX — Fechamento de ${nomeMes}*\n\n` +
+      window._fechTexto = `*RouteX — Fechamento de ${nomeMes}*\n` + (admSeparando() ? `🏪 ${nomeAdmLanch()}\n` : '') + `\n` +
         linhas.map(l=>`🛵 ${l.user}: ${l.n} entregas · ${fmt(l.soma)}`).join('\n') +
         `\n\n*Total: ${totEnt} entregas · ${fmt(totVal)}*`;
     }
@@ -2893,7 +2937,7 @@ function renderHistoricoCard(){
       let totalDia=0,totalEnt=0,resumo='';
       entregadores.forEach(user=>{
         const aliases=USUARIOS[user].alias||[user]; let lista=[];
-        aliases.forEach(alias=>{ if(allData[alias]&&allData[alias][dia]) lista=lista.concat(Object.values(allData[alias][dia])); });
+        aliases.forEach(alias=>{ if(allData[alias]&&allData[alias][dia]) lista=lista.concat(filtraAdm(Object.values(allData[alias][dia]))); });
         const soma=lista.reduce((s,e)=>s+(Number(e.taxa)||0),0);
         if(lista.length>0){ totalDia+=soma; totalEnt+=lista.length;
           resumo+=`<div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(255,255,255,0.05);">
@@ -2931,7 +2975,7 @@ function carregarEnderecosCard(){
       if(!userDias||typeof userDias!=='object') return;
       Object.values(userDias).forEach(dia=>{
         if(!dia||typeof dia!=='object') return;
-        Object.values(dia).forEach(e=>{
+        filtraAdm(Object.values(dia)).forEach(e=>{
           if(!e||!e.rua) return;
           const ruaFull=temPrefixoLog(e.rua)?e.rua.trim():'Rua '+normalizarRua(e.rua);
           const chave=semAcento(ruaFull)+'|'+(e.numero||'').trim();
@@ -2954,7 +2998,7 @@ function renderEndListCard(todos, filtro){
   window._endCardLista = filtrados;   // salvar usa o índice (sem passar texto no onclick)
   const el = document.getElementById('endListCard');
   const sub = document.getElementById('endSubtitle');
-  if(sub) sub.textContent = filtrados.length + ' endereço' + (filtrados.length!==1?'s':'') + ' cadastrados';
+  if(sub) sub.textContent = filtrados.length + ' endereço' + (filtrados.length!==1?'s':'') + ' cadastrados' + sufixoAdmLanch();
   if(!filtrados.length){ el.innerHTML=`<div class="hist-empty"><div class="ei">📍</div><p>Nenhum encontrado.</p></div>`; return; }
   el.innerHTML = filtrados.map((e,i)=>`
     <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
@@ -3056,7 +3100,7 @@ async function salvarEnderecoCard(i){
         if(!entregas||typeof entregas!=='object') return;
         Object.entries(entregas).forEach(([id, e])=>{
           if(!e||!e.rua) return;
-          if(casaRua(e.rua) && casaNum(e.numero)){
+          if(casaRua(e.rua) && casaNum(e.numero) && filtraAdm([e]).length){   // só mexe nas entregas da lanchonete escolhida
             updates[`entregas/${user}/${dia}/${id}/rua`]    = novaRua;
             updates[`entregas/${user}/${dia}/${id}/numero`] = novoNum||e.numero||'S/N';
             updates[`entregas/${user}/${dia}/${id}/taxa`]   = novaTaxa;
@@ -3088,9 +3132,9 @@ async function salvarEnderecoCard(i){
 function verEntregadorHoje(user){
   db.ref(`entregas/${user}/${hoje()}`).once('value', snap=>{
     const data = snap.val()||{};
-    const lista = Object.values(data).sort((a,b)=>a.ts-b.ts);
+    const lista = filtraAdm(Object.values(data)).sort((a,b)=>a.ts-b.ts);
     const total = lista.length;
-    document.getElementById('relDiaTitulo').textContent = `🛵 ${user} — Hoje`;
+    document.getElementById('relDiaTitulo').textContent = `🛵 ${user} — Hoje${sufixoAdmLanch()}`;
     let html='';
     if(total===0){
       html=`<div class="hist-empty"><div class="ei">📦</div><p>Nenhuma entrega hoje.</p></div>`;
@@ -3114,7 +3158,7 @@ function verEntregadorHoje(user){
 
 // ── Ver rel dia anterior ──
 function verRelDia(dia){
-  document.getElementById('relDiaTitulo').textContent=`📊 ${fmtData(dia)}`;
+  document.getElementById('relDiaTitulo').textContent=`📊 ${fmtData(dia)}${sufixoAdmLanch()}`;
   const entregadores=Object.keys(USUARIOS).filter(u=>USUARIOS[u].tipo==='entregador');
   db.ref('entregas').once('value', snap=>{
     const allData=snap.val()||{};
@@ -3125,7 +3169,7 @@ function verRelDia(dia){
       let lista = [];
       aliases.forEach(alias=>{
         if(allData[alias]&&allData[alias][dia]){
-          lista = lista.concat(Object.values(allData[alias][dia]));
+          lista = lista.concat(filtraAdm(Object.values(allData[alias][dia])));
         }
       });
       lista.sort((a,b)=>a.ts-b.ts);
@@ -3276,30 +3320,16 @@ function toastAcao(msg, rotulo, fn, ms){
 }
 
 // ══════════════════════════════════════════
-//  ALTO CONTRASTE + ACESSIBILIDADE (12/2026)
+//  ACESSIBILIDADE (12/2026)
 //  Só muda a tela: não lê nem grava nada no banco e não mexe em quem pode o quê.
 // ══════════════════════════════════════════
-const CONTRASTE_KEY = 'routex_contraste';
-function aplicarContraste(on){
-  document.body.classList.toggle('contraste', !!on);
-  document.querySelectorAll('[onclick^="alternarContraste"]').forEach(b=>b.setAttribute('aria-pressed', on ? 'true' : 'false'));
-}
-function alternarContraste(){
-  const on = !document.body.classList.contains('contraste');
-  aplicarContraste(on);
-  try{ localStorage.setItem(CONTRASTE_KEY, on ? '1' : '0'); }catch(e){}
-  toast(on ? '☀️ Alto contraste ligado' : 'Alto contraste desligado');
-}
-(function(){
-  let salvo = null; try{ salvo = localStorage.getItem(CONTRASTE_KEY); }catch(e){}
-  const doSistema = !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches);
-  aplicarContraste(salvo == null ? doSistema : salvo === '1');
-})();
+// o modo alto contraste saiu (12/2026, pedido do usuário): apaga a escolha que tinha ficado guardada no aparelho
+try{ localStorage.removeItem('routex_contraste'); }catch(e){}
 
 (function acessibilidade(){
   // cartões clicáveis que não são <button>: entram no Tab e são lidos como botão
   const CLICAVEL = '[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(.modal-overlay):not(.modal-bg)';
-  const ROTULOS  = { '✕':'Fechar', '✏️':'Editar', '🗑':'Excluir', '🔄':'Atualizar', '👁️':'Mostrar senha', '☀️':'Alto contraste' };
+  const ROTULOS  = { '✕':'Fechar', '✏️':'Editar', '🗑':'Excluir', '🔄':'Atualizar', '👁️':'Mostrar senha' };
   const DECOR    = '.stat-icon-box,.logo-icon,.det-taxa-icon,.det-dist-icon,.hint-arrow,.hc-arr,.adm-ent-avatar,.ei,.sheet-handle';
   function preparar(raiz){
     if(!raiz || !raiz.querySelectorAll) return;

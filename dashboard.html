@@ -287,16 +287,14 @@ input::placeholder{color:#7d8a9e !important;}
 .toast.acao{display:flex;align-items:center;gap:10px;}
 .toast-btn{margin-left:0;flex-shrink:0;}
 
-/* ☀️ modo alto contraste */
-body.contraste{--text:#ffffff;--text2:#d7deea;--glass:rgba(255,255,255,0.08);--glass-border:rgba(255,255,255,0.34);
-  --accent:#93c5fd;--green:#5ef5bd;--red:#fca5a5;--yellow:#fcd34d;}
-body.contraste .bg{background:#000;}
-body.contraste .orb{display:none;}
-body.contraste .metric-val.green{background:none;-webkit-text-fill-color:var(--green);color:var(--green);}
-body.contraste input::placeholder{color:#aab6c8 !important;}
-body.contraste .modal-input,body.contraste .login-input{border-color:rgba(255,255,255,0.5);}
-body.contraste .modal-box{background:#05070f;}
-body.contraste [onclick^="alternarContraste"]{color:#111;background:var(--yellow);border-color:var(--yellow);}
+/* escolher a lanchonete (cada uma separada; "Todas" junta tudo) */
+.lanch-bar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 28px 0;flex-shrink:0;}
+.lanch-bar-lbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.7px;margin-right:4px;}
+.lanch-op{min-height:36px;padding:6px 14px;border-radius:10px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;
+  background:rgba(255,255,255,0.04);color:var(--text2);border:1px solid rgba(255,255,255,0.12);}
+.lanch-op:hover{background:rgba(255,255,255,0.08);}
+.lanch-op.on{background:rgba(96,165,250,0.14);color:var(--accent);border-color:rgba(96,165,250,0.6);}
+@media (max-width:900px){ .lanch-bar{padding:10px 16px 0;} .lanch-bar-lbl{display:none;} }
 
 /* grades montadas pelo JavaScript (classes dg-*) se adaptam ao tamanho da tela */
 @media (max-width:1180px){
@@ -422,11 +420,12 @@ body.contraste [onclick^="alternarContraste"]{color:#111;background:var(--yellow
       </div>
       <div class="topbar-right">
         <div class="badge-user" id="badgeUser"></div>
-        <button class="btn-icone" type="button" onclick="alternarContraste()" title="Alto contraste" aria-label="Modo alto contraste" aria-pressed="false">☀️</button>
         <button class="btn-refresh" onclick="carregarDados()" aria-label="Atualizar dados"><span aria-hidden="true">🔄</span><span class="txt"> Atualizar</span></button>
         <button class="btn-sair-top" type="button" onclick="sair()">Sair</button>
       </div>
     </div>
+
+    <div class="lanch-bar" id="lanchBar" role="group" aria-label="Lanchonete"></div>
 
     <div class="content" id="content">
       <div class="loading">Carregando...</div>
@@ -524,6 +523,38 @@ let allData      = {};
 let chartInstance = null;
 let filtroMeses  = 1;
 let filtroHist   = 1;   // filtro só do Histórico: 0 = tudo (padrão do ADM)
+// ── Lanchonetes (12/2026): cada lanchonete aparece separada. Só muda a tela, nada é gravado. ──
+// Entrega sem o campo "lanchonete" (as antigas) conta como Fátima. A lista vem de config/lanchonetes.
+const LANCH_PADRAO = 'fatima';
+let LANCHS = { fatima:{ nome:'Fátima' } };
+let lanchDash = (()=>{ try{ return localStorage.getItem('routex_dash_lanch') || LANCH_PADRAO; }catch(e){ return LANCH_PADRAO; } })();
+function aplicarLanchs(v){
+  const novo = { fatima:{ nome:'Fátima' } };
+  if(v && typeof v==='object') Object.entries(v).forEach(([id,l])=>{ if(id!==LANCH_PADRAO && l && l.nome) novo[id] = { nome:String(l.nome) }; });
+  LANCHS = novo;
+  if(lanchDash!=='todas' && !LANCHS[lanchDash]) lanchDash = LANCH_PADRAO;
+}
+function listaLanchs(){
+  return Object.entries(LANCHS).map(([id,l])=>({ id, nome:l.nome }))
+    .sort((a,b)=> a.id===LANCH_PADRAO ? -1 : b.id===LANCH_PADRAO ? 1 : a.nome.localeCompare(b.nome));
+}
+function nomeLanch(id){ return id==='todas' ? 'Todas as lanchonetes' : ((LANCHS[id] && LANCHS[id].nome) || id); }
+function lanchDe(e){ return (e && e.lanchonete) || LANCH_PADRAO; }
+function separandoLanch(){ return listaLanchs().length > 1; }
+function passaLanch(e){ return !separandoLanch() || lanchDash==='todas' || lanchDe(e)===lanchDash; }
+function sufixoLanch(){ return separandoLanch() ? ' · ' + nomeLanch(lanchDash) : ''; }
+function renderLanchBar(){
+  const box = document.getElementById('lanchBar'); if(!box) return;
+  if(!separandoLanch() || paginaAtual==='perfis'){ box.style.display='none'; box.innerHTML=''; return; }
+  const ops = listaLanchs().map(l=>({ id:l.id, txt:'🏪 '+l.nome })).concat([{ id:'todas', txt:'Todas' }]);
+  box.style.display='flex';
+  box.innerHTML = '<span class="lanch-bar-lbl">Lanchonete</span>' + ops.map(o=>`<button type="button" class="lanch-op${o.id===lanchDash?' on':''}" aria-pressed="${o.id===lanchDash}" onclick="trocarLanchDash('${jsStr(o.id)}')">${escHtml(o.txt)}</button>`).join('');
+}
+function trocarLanchDash(id){
+  lanchDash = id;
+  try{ localStorage.setItem('routex_dash_lanch', id); }catch(e){}
+  renderPagina();
+}
 function ehAdmLogado(){ return !!(usuarioAtual && USUARIOS[usuarioAtual] && USUARIOS[usuarioAtual].tipo==='adm'); }
 // Perfis (criar, editar, excluir, trocar senha) e o backup são SÓ do ADM — ninguém mais mexe, nem no perfil do ADM.
 function soAdm(){ if(ehAdmLogado()) return true; toast('⛔ Só o administrador pode mexer em perfis'); return false; }
@@ -726,8 +757,12 @@ async function carregarDados(){
   const c=document.getElementById('content');
   c.innerHTML='<div class="loading">🔄 Carregando dados...</div>';
   try{
-    const snap = await db.ref('entregas').once('value');
+    const [snap, snapL] = await Promise.all([
+      db.ref('entregas').once('value'),
+      db.ref('config/lanchonetes').once('value').catch(err=>{ console.error('Firebase (lanchonetes):', err); return null; })
+    ]);
     allData = snap.val()||{};
+    aplicarLanchs(snapL ? snapL.val() : null);
   }catch(err){
     console.error('Firebase:', err);
     c.innerHTML='<div class="loading" style="flex-direction:column;text-align:center;line-height:1.7;">⚠️ Não consegui carregar os dados do Firebase.<br><small>'+escHtml(err&&err.message||err)+'</small><br>Confira a internet e as regras do banco e clique em 🔄 Atualizar.</div>';
@@ -753,6 +788,7 @@ function renderPagina(){
   // destrói gráficos da tela anterior (evita acumular na memória)
   try{ if(window.Chart && Chart.instances) Object.values(Chart.instances).forEach(c=>c.destroy()); }catch(e){}
   chartInstance=null;
+  renderLanchBar();
   if(paginaAtual==='visao')           renderVisao();
   else if(paginaAtual==='entregadores') renderEntregadores();
   else if(paginaAtual==='enderecos')    renderEnderecosEdit();
@@ -773,9 +809,10 @@ function getEntregasUser(user){
     Object.entries(dias).forEach(([dia,ents])=>{
       if(!ents||typeof ents!=='object') return;
       if(!result[dia]) result[dia]={};
-      Object.entries(ents).forEach(([id,e])=>{ if(e&&typeof e==='object') result[dia][id]={...e,_owner:k}; });
+      Object.entries(ents).forEach(([id,e])=>{ if(e&&typeof e==='object'&&passaLanch(e)) result[dia][id]={...e,_owner:k}; });
     });
   });
+  Object.keys(result).forEach(d=>{ if(!Object.keys(result[d]).length) delete result[d]; });   // dia sem entregas dessa lanchonete some
   return result;
 }
 
@@ -1090,13 +1127,13 @@ function abrirFechamento(ym){
   const NM=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   const [yy,mm] = ym.split('-'); const nomeMes = `${NM[parseInt(mm)-1]} ${yy}`;
   const linhas = Object.entries(por).sort(([a],[b])=>a.localeCompare(b));
-  window._fechTexto = `*RouteX — Fechamento de ${nomeMes}*\n\n` + linhas.map(([u,l])=>`🛵 ${u}: ${l.n} entregas · ${fmt(l.soma)}`).join('\n') + `\n\n*Total: ${totEnt} entregas · ${fmt(totVal)}*`;
+  window._fechTexto = `*RouteX — Fechamento de ${nomeMes}*\n` + (separandoLanch() ? `🏪 ${nomeLanch(lanchDash)}\n` : '') + `\n` + linhas.map(([u,l])=>`🛵 ${u}: ${l.n} entregas · ${fmt(l.soma)}`).join('\n') + `\n\n*Total: ${totEnt} entregas · ${fmt(totVal)}*`;
   const old = document.getElementById('modalFechamento'); if(old) old.remove();
   const div = document.createElement('div');
   div.id = 'modalFechamento'; div.className = 'modal-bg show';
   div.onclick = e=>{ if(e.target===div) div.remove(); };
   div.innerHTML = `<div class="modal-box" style="width:460px;">
-    <h2 class="modal-title">📤 Fechamento — ${nomeMes}</h2>
+    <h2 class="modal-title">📤 Fechamento — ${nomeMes}${sufixoLanch()}</h2>
     <div class="modal-sub">Total por entregador no mês</div>
     ${linhas.length ? linhas.map(([u,l])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(255,255,255,0.03);border-radius:12px;margin-bottom:8px;">
         <div><div style="font-size:14px;font-weight:800;">🛵 ${escHtml(u)}</div><div style="font-size:11px;color:var(--text2);margin-top:2px;">${l.n} entregas · ${l.dias.size} ${l.dias.size===1?'dia':'dias'}</div></div>
@@ -1916,7 +1953,7 @@ async function salvarEndEdit(i){
         if(!ents||typeof ents!=='object') return;
         Object.entries(ents).forEach(([id,e])=>{
           if(!e||!e.rua) return;
-          if(casaRua(e.rua) && casaNum(e.numero)){
+          if(casaRua(e.rua) && casaNum(e.numero) && passaLanch(e)){   // só as entregas da lanchonete escolhida
             updates[`entregas/${user}/${dia}/${id}/rua`]    = novaRua;
             updates[`entregas/${user}/${dia}/${id}/numero`] = novoNum||e.numero||'S/N';
             updates[`entregas/${user}/${dia}/${id}/taxa`]   = novaTaxa;
@@ -2143,30 +2180,16 @@ function verDiaDetalhe(dia){
 }
 
 // ══════════════════════════════════════════
-//  ALTO CONTRASTE + ACESSIBILIDADE (12/2026)
+//  ACESSIBILIDADE (12/2026)
 //  Só muda a tela: não lê nem grava nada no banco e não mexe em quem pode o quê.
 // ══════════════════════════════════════════
-const CONTRASTE_KEY = 'routex_contraste';
-function aplicarContraste(on){
-  document.body.classList.toggle('contraste', !!on);
-  document.querySelectorAll('[onclick^="alternarContraste"]').forEach(b=>b.setAttribute('aria-pressed', on ? 'true' : 'false'));
-}
-function alternarContraste(){
-  const on = !document.body.classList.contains('contraste');
-  aplicarContraste(on);
-  try{ localStorage.setItem(CONTRASTE_KEY, on ? '1' : '0'); }catch(e){}
-  toast(on ? '☀️ Alto contraste ligado' : 'Alto contraste desligado');
-}
-(function(){
-  let salvo = null; try{ salvo = localStorage.getItem(CONTRASTE_KEY); }catch(e){}
-  const doSistema = !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches);
-  aplicarContraste(salvo == null ? doSistema : salvo === '1');
-})();
+// o modo alto contraste saiu (12/2026, pedido do usuário): apaga a escolha que tinha ficado guardada
+try{ localStorage.removeItem('routex_contraste'); }catch(e){}
 
 (function acessibilidade(){
   // cartões clicáveis que não são <button>: entram no Tab e são lidos como botão
   const CLICAVEL = '[onclick]:not(button):not(a):not(input):not(select):not(textarea):not(label):not(.modal-overlay):not(.modal-bg)';
-  const ROTULOS  = { '✕':'Fechar', '✏️':'Editar', '🗑':'Excluir', '🔄':'Atualizar', '👁️':'Mostrar senha', '☀️':'Alto contraste' };
+  const ROTULOS  = { '✕':'Fechar', '✏️':'Editar', '🗑':'Excluir', '🔄':'Atualizar', '👁️':'Mostrar senha' };
   const DECOR    = '.stat-icon-box,.logo-icon,.det-taxa-icon,.det-dist-icon,.hint-arrow,.hc-arr,.adm-ent-avatar,.ei,.sheet-handle';
   function preparar(raiz){
     if(!raiz || !raiz.querySelectorAll) return;

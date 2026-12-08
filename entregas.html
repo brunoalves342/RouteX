@@ -479,7 +479,7 @@
     .header{padding-top:8px;padding-bottom:8px;}
   }
   /* tela inicial FIXA: o mesmo layout com ou sem teclado (nada pula de lugar na hora de tocar).
-     Já é justo o bastante para as caixas da comanda ficarem acima do teclado. */
+     Tamanho medido no celular do Bruno: as caixas da comanda terminam um pouco acima de onde o teclado começa. */
   #pageApp .sync-bar{padding-top:5px;padding-bottom:5px;}
   #pageApp .sync-data{margin-left:auto;color:var(--text2);white-space:nowrap;}
   #pageApp .header{padding-top:8px;padding-bottom:8px;}
@@ -487,13 +487,17 @@
   #pageApp #appDataHeader{display:none;}
   #pageApp .logo-text h1{flex:0 1 auto;min-width:3em;}
   #pageApp .chip-lanch{margin-top:0;align-self:center;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
-  #pageApp .fixed-area{padding-top:8px;gap:8px;}
+  #pageApp .fixed-area{padding-top:10px;gap:10px;}
   #pageApp .form-label{display:none;}
-  #pageApp .form-card{padding:10px 12px;gap:7px;}
-  #pageApp .input-group input{padding-top:9px;padding-bottom:9px;}
-  #pageApp .btn-add{padding-top:10px;padding-bottom:10px;}
-  #pageApp .stats{gap:8px;}
-  #pageApp .stat-card{padding-top:8px;padding-bottom:8px;}
+  #pageApp .form-card{padding:12px 13px;gap:8px;}
+  #pageApp .input-group input{padding-top:11px;padding-bottom:11px;}
+  #pageApp .btn-add{padding-top:12px;padding-bottom:12px;}
+  #pageApp .stats{gap:10px;}
+  #pageApp .stat-card{padding-top:14px;padding-bottom:14px;}
+  #pageApp .stat-icon-box{width:42px;height:42px;font-size:19px;}
+  #pageApp .stat-label{font-size:11px;}
+  #pageApp .stat-value:not(.money){font-size:25px;}   /* o valor em R$ mantém o tamanho que cabe até R$ 1.000,00+ */
+  #pageApp .stat-sub{font-size:15.5px;}
   /* tablet/PC: o painel ADM ganha mais largura */
   @media (min-width:760px){
     #pageAdm{max-width:720px;}

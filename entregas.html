@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -141,6 +141,13 @@
   #modalLanch .modal-sheet{height:auto;max-height:90%;max-width:400px;border-radius:24px;border-bottom:1px solid var(--glass-border);transform:translateY(16px) scale(.97);overflow-y:auto;}
   #modalLanch.show .modal-sheet{transform:none;}
   .lanch-op.atual{border-color:rgba(96,165,250,0.7);background:rgba(96,165,250,0.12);}
+  /* confirmação ao trocar de lugar */
+  .lanch-conf{font-size:15px;line-height:1.5;color:var(--text);background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);border-radius:14px;padding:12px 14px;}
+  .lanch-conf b{color:var(--accent);}
+  .lanch-conf-btns{display:flex;gap:10px;margin-top:4px;}
+  .lanch-conf-btns button{flex:1;min-height:48px;border-radius:12px;font-size:14px;font-weight:800;font-family:'Inter',sans-serif;cursor:pointer;}
+  .btn-lanch-nao{background:rgba(255,255,255,0.06);color:var(--text2);border:1px solid rgba(255,255,255,0.14);}
+  .btn-lanch-sim{background:linear-gradient(135deg,#3b6ef0,#818cf8);color:#fff;border:none;box-shadow:0 4px 14px rgba(59,110,240,0.35);}
   .btn-add{background:linear-gradient(135deg,#3b6ef0,#818cf8);color:#fff;border:none;
     border-radius:var(--radius-sm);padding:12px 16px;font-size:14px;font-weight:800;
     font-family:'Inter',sans-serif;cursor:pointer;
@@ -430,8 +437,10 @@
   .toast-btn{margin-left:0;flex-shrink:0;min-height:36px;}
 
   /* histórico: uma aba por lanchonete (as entregas de cada lugar não se misturam) */
-  #histLanchs{display:none;gap:8px;margin-bottom:10px;flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
-  #histLanchs::-webkit-scrollbar{display:none;}
+  /* título do histórico com o nome da lanchonete: se for comprido, encurta com "…" */
+  .hist-header{gap:10px;}
+  .hist-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hist-count{flex-shrink:0;white-space:nowrap;}
   .hl-aba{flex:1 0 auto;min-height:40px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;
     cursor:pointer;white-space:nowrap;background:rgba(255,255,255,0.04);color:var(--text2);border:1px solid rgba(255,255,255,0.12);}
   .hl-aba.on{background:rgba(96,165,250,0.14);color:var(--accent);border-color:rgba(96,165,250,0.6);}
@@ -469,21 +478,22 @@
     .sync-bar{padding-top:3px;padding-bottom:3px;}
     .header{padding-top:8px;padding-bottom:8px;}
   }
-  /* teclado aberto (a tela fica baixa): tudo mais justo para as caixas da comanda continuarem à vista */
-  @media (max-height:520px){
-    #pageApp .header{padding-top:6px;padding-bottom:6px;}
-    #pageApp .logo-text{flex-direction:row;align-items:center;gap:8px;}
-    #pageApp #appDataHeader{display:none;}
-    #pageApp .logo-text h1{flex:0 1 auto;min-width:3em;}
-    #pageApp .chip-lanch{margin-top:0;align-self:center;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
-    #pageApp .fixed-area{padding-top:8px;gap:8px;}
-    #pageApp .form-label{display:none;}
-    #pageApp .form-card{padding:10px 12px;gap:7px;}
-    #pageApp .input-group input{padding-top:9px;padding-bottom:9px;}
-    #pageApp .btn-add{padding-top:10px;padding-bottom:10px;}
-    #pageApp .stats{gap:8px;}
-    #pageApp .stat-card{padding-top:8px;padding-bottom:8px;}
-  }
+  /* tela inicial FIXA: o mesmo layout com ou sem teclado (nada pula de lugar na hora de tocar).
+     Já é justo o bastante para as caixas da comanda ficarem acima do teclado. */
+  #pageApp .sync-bar{padding-top:5px;padding-bottom:5px;}
+  #pageApp .sync-data{margin-left:auto;color:var(--text2);white-space:nowrap;}
+  #pageApp .header{padding-top:8px;padding-bottom:8px;}
+  #pageApp .logo-text{flex-direction:row;align-items:center;gap:8px;}
+  #pageApp #appDataHeader{display:none;}
+  #pageApp .logo-text h1{flex:0 1 auto;min-width:3em;}
+  #pageApp .chip-lanch{margin-top:0;align-self:center;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;}
+  #pageApp .fixed-area{padding-top:8px;gap:8px;}
+  #pageApp .form-label{display:none;}
+  #pageApp .form-card{padding:10px 12px;gap:7px;}
+  #pageApp .input-group input{padding-top:9px;padding-bottom:9px;}
+  #pageApp .btn-add{padding-top:10px;padding-bottom:10px;}
+  #pageApp .stats{gap:8px;}
+  #pageApp .stat-card{padding-top:8px;padding-bottom:8px;}
   /* tablet/PC: o painel ADM ganha mais largura */
   @media (min-width:760px){
     #pageAdm{max-width:720px;}
@@ -534,6 +544,7 @@
   <div class="sync-bar" id="syncBar">
     <div class="sync-dot offline" id="syncDot" aria-hidden="true"></div>
     <span id="syncText" aria-live="polite">Conectando...</span>
+    <span class="sync-data" id="syncData"></span>
   </div>
   <div class="header">
     <div class="header-row">
@@ -695,7 +706,7 @@
 <div class="modal-overlay" id="modalLanch" onclick="fecharEscolhaLanch(event)">
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="lanchTitulo">
     <h2 id="lanchTitulo" style="font-size:19px;font-weight:900;letter-spacing:-0.4px;margin-bottom:4px;">🏪 Onde você vai trabalhar?</h2>
-    <div style="font-size:12px;color:var(--text2);font-weight:500;margin-bottom:14px;line-height:1.4;">As sugestões de endereço e taxa mudam conforme a lanchonete.</div>
+    <div id="lanchSub" style="font-size:12px;color:var(--text2);font-weight:500;margin-bottom:14px;line-height:1.4;">As sugestões de endereço e taxa mudam conforme a lanchonete.</div>
     <div id="lanchOpcoes" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 </div>
@@ -731,7 +742,6 @@
       <h2 class="hist-title" id="histTitulo">📋 Histórico</h2>
       <span class="hist-count" id="histCount">0 entregas</span>
     </div>
-    <div id="histLanchs" role="group" aria-label="Lanchonete"></div>
     <!-- ABAS -->
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-shrink:0;">
       <button id="abaHoje" aria-pressed="true" onclick="trocarAba('hoje')"
@@ -973,7 +983,7 @@ function lanchonetesMudaram(){
     if(!LANCHS[lanchAtual]){ lanchAtual = LANCH_PADRAO; usarHistoricoDaLanch(); }
     atualizarChipLanch();
     atualizarStats();
-    if(document.getElementById('modalLanch').classList.contains('show')) renderEscolhaLanch();
+    if(document.getElementById('modalLanch').classList.contains('show') && !_lanchPendente) renderEscolhaLanch();
   }
   const pa = document.getElementById('pageAdm');
   if(tipoSessao==='adm' && abaAdmAtiva==='perfis' && pa && pa.classList.contains('active')) renderLanchsAdm();
@@ -1013,6 +1023,9 @@ function abrirEscolhaLanch(obrigatoria){
   document.getElementById('modalLanch').classList.add('show');
 }
 function renderEscolhaLanch(){
+  _lanchPendente = null;
+  document.getElementById('lanchTitulo').textContent = '🏪 Onde você vai trabalhar?';
+  document.getElementById('lanchSub').textContent = 'As sugestões de endereço e taxa mudam conforme a lanchonete.';
   document.getElementById('lanchOpcoes').innerHTML = listaLanchs().map(l=>`
     <div class="stat-card blue lanch-op ${l.id===lanchAtual?'atual':''}" onclick="escolherLanch('${l.id}')">
       <div class="stat-icon-box">🏪</div>
@@ -1020,15 +1033,46 @@ function renderEscolhaLanch(){
       <div class="stat-tap-hint"><span class="hint-arrow" style="font-size:20px;color:var(--accent);">${l.id===lanchAtual?'✓':'›'}</span></div>
     </div>`).join('');
 }
+// Trocar de lugar só pelo botão do topo (perto do nome) e sempre com confirmação.
+// A primeira escolha, ao entrar, não pede confirmação (ainda não é uma troca).
+let _lanchPendente = null, _lanchPendenteDesde = 0;
 function escolherLanch(id){
+  if(!_lanchObrigatoria && id !== lanchAtual){ pedirConfirmacaoLanch(id); return; }
+  aplicarEscolhaLanch(id);
+}
+function aplicarEscolhaLanch(id){
+  _lanchPendente = null;
   definirLanch(id);
   _lanchObrigatoria = false;
   document.getElementById('modalLanch').classList.remove('show');
   toast('🏪 ' + nomeLanch(lanchAtual));
 }
+function pedirConfirmacaoLanch(id){
+  _lanchPendente = id; _lanchPendenteDesde = Date.now();
+  const de = escHtml(nomeLanch(lanchAtual)), para = escHtml(nomeLanch(id));
+  document.getElementById('lanchTitulo').textContent = '🏪 Mudar de lugar?';
+  document.getElementById('lanchSub').textContent = 'Confirme antes de trocar a lanchonete.';
+  document.getElementById('lanchOpcoes').innerHTML = `
+    <div class="lanch-conf">Você está saindo da <b>${de}</b> e indo para a <b>${para}</b>.</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.45;">As entregas que você registrar a partir de agora vão para a ${para}. As da ${de} continuam guardadas e não são somadas com as da ${para}.</div>
+    <div class="lanch-conf-btns">
+      <button type="button" class="btn-lanch-nao" onclick="cancelarTrocaLanch()">Cancelar</button>
+      <button type="button" class="btn-lanch-sim" onclick="confirmarTrocaLanch()">Sim, mudar</button>
+    </div>`;
+}
+function confirmarTrocaLanch(){
+  if(Date.now() - _lanchPendenteDesde < 600) return;   // toque duplo sem querer não confirma
+  const id = _lanchPendente;
+  if(id) aplicarEscolhaLanch(id);
+}
+function cancelarTrocaLanch(){
+  _lanchPendente = null;
+  document.getElementById('modalLanch').classList.remove('show');
+  toast('Continua na ' + nomeLanch(lanchAtual));
+}
 function fecharEscolhaLanch(ev){
   if(_lanchObrigatoria) return;                      // no login precisa escolher
-  if(!ev || ev.target===document.getElementById('modalLanch')) document.getElementById('modalLanch').classList.remove('show');
+  if(!ev || ev.target===document.getElementById('modalLanch')){ _lanchPendente = null; document.getElementById('modalLanch').classList.remove('show'); }
 }
 // histórico de endereços/taxas separado por lanchonete
 let histPorLanch = {};
@@ -1330,6 +1374,7 @@ function entrarApp(porLogin){
   mostrarPagina('pageApp');
   document.getElementById('appNomeHeader').textContent = usuarioAtual;
   document.getElementById('appDataHeader').textContent = fmtData(hoje());
+  document.getElementById('syncData').textContent = fmtData(hoje());
   document.getElementById('btnAdmPanel').style.display = tipo === 'adm' ? '' : 'none';
   setSyncStatus('syncing', 'Conectando...');
   escutarEntregas();
@@ -1427,6 +1472,7 @@ function verificarVirouDia(){
     if(abaAdmAtiva === 'dia') renderDiaCard();
   } else {
     document.getElementById('appDataHeader').textContent = fmtData(h);
+    document.getElementById('syncData').textContent = fmtData(h);
     escutarEntregas();   // troca o listener pro dia novo
   }
 }
@@ -1934,21 +1980,8 @@ document.getElementById('inputTaxa').addEventListener('keydown', e=>{ if(e.key==
 //  HISTÓRICO
 // ══════════════════════════════════════════
 let abaAtiva = 'hoje';
-let histLanch = LANCH_PADRAO;   // lanchonete que o histórico está mostrando
-
-function renderAbasLanchHist(){
-  const box = document.getElementById('histLanchs'); if(!box) return;
-  const ids = lanchsParaSeparar();
-  if(ids.length <= 1){ box.style.display='none'; box.innerHTML=''; return; }
-  if(!ids.includes(histLanch)) histLanch = lanchAtual;
-  box.style.display='flex';
-  box.innerHTML = ids.map(id=>`<button type="button" class="hl-aba${id===histLanch?' on':''}" aria-pressed="${id===histLanch}" onclick="trocarLanchHist('${jsStr(id)}')">🏪 ${escHtml(nomeLanch(id))}</button>`).join('');
-}
-function trocarLanchHist(id){
-  histLanch = id;
-  renderAbasLanchHist();
-  trocarAba(abaAtiva);
-}
+// O histórico mostra só a lanchonete onde o entregador está trabalhando agora (a que ele escolheu ao entrar).
+// Trocou de lugar no meio do dia? Cada lanchonete conta separado; para ver a outra, troca no topo da tela.
 
 function trocarAba(aba){
   sairModoRota();
@@ -1980,8 +2013,7 @@ function trocarAba(aba){
 function abrirHistorico(){
   sairModoRota();
   abaAtiva = 'hoje';
-  histLanch = lanchAtual;   // abre sempre na lanchonete onde está trabalhando
-  renderAbasLanchHist();
+  document.getElementById('histTitulo').textContent = separarPorLanch() ? '🏪 ' + nomeLanch(lanchAtual) : '📋 Histórico';
   // reseta visual das abas
   trocarAba('hoje');
   document.getElementById('modalHistorico').classList.add('show');
@@ -2116,13 +2148,13 @@ async function abrirRotaMultipla(){
 }
 
 function renderHistorico(){
-  const lista = daLanch(entregasLocal, histLanch);
+  const lista = daLanch(entregasLocal, lanchAtual);
   const total = lista.length;
   document.getElementById('histCount').textContent = total+(total===1?' entrega':' entregas');
   const el = document.getElementById('histScroll');
   if(total===0){
     sairModoRota();
-    el.innerHTML=`<div class="hist-empty"><div class="ei">📋</div><p>Nenhuma entrega hoje${separarPorLanch() ? '<br>em '+escHtml(nomeLanch(histLanch)) : ''}.</p></div>`;
+    el.innerHTML=`<div class="hist-empty"><div class="ei">📋</div><p>Nenhuma entrega hoje${separarPorLanch() ? '<br>em '+escHtml(nomeLanch(lanchAtual)) : ''}.</p></div>`;
     return;
   }
   // some da seleção quem foi excluído
@@ -2182,7 +2214,7 @@ function renderDiasAnteriores(){
   Promise.all(meusAliases.map(a=>db.ref(`entregas/${a}`).once('value'))).then(snaps=>{
     const allDias = {};
     snaps.forEach(sn=>{ Object.entries(sn.val()||{}).forEach(([dia,ents])=>{ allDias[dia]=Object.assign(allDias[dia]||{}, ents); }); });
-    const diasAnt = Object.keys(allDias).sort().reverse().filter(d=>d!==hoje() && dentrodoMes(d) && daLanch(Object.values(allDias[d]), histLanch).length);
+    const diasAnt = Object.keys(allDias).sort().reverse().filter(d=>d!==hoje() && dentrodoMes(d) && daLanch(Object.values(allDias[d]), lanchAtual).length);
 
     document.getElementById('histCount').textContent = diasAnt.length + (diasAnt.length===1?' dia':' dias');
 
@@ -2192,7 +2224,7 @@ function renderDiasAnteriores(){
     }
 
     el.innerHTML = diasAnt.map(dia=>{
-      const lista = daLanch(Object.values(allDias[dia]), histLanch).sort((a,b)=>a.ts-b.ts);
+      const lista = daLanch(Object.values(allDias[dia]), lanchAtual).sort((a,b)=>a.ts-b.ts);
       const soma  = lista.reduce((s,e)=>s+(Number(e.taxa)||0),0);
       const total = lista.length;
       return `<div class="adm-day-card" onclick="verDiaEntregador('${jsStr(dia)}')">
@@ -2212,7 +2244,7 @@ function verDiaEntregador(dia){
   const meusAliases = USUARIOS[usuarioAtual].alias || [usuarioAtual];
   Promise.all(meusAliases.map(a=>db.ref(`entregas/${a}/${dia}`).once('value').then(sn=>({a, d:sn.val()||{}})))).then(res=>{
     const lista = [];
-    res.forEach(({a,d})=>Object.values(d).forEach(e=>{ if(e&&e.ts&&(!separarPorLanch()||lanchDe(e)===histLanch)) lista.push({...e,_owner:a}); }));
+    res.forEach(({a,d})=>Object.values(d).forEach(e=>{ if(e&&e.ts&&(!separarPorLanch()||lanchDe(e)===lanchAtual)) lista.push({...e,_owner:a}); }));
     lista.sort((x,y)=>x.ts-y.ts);
     const total = lista.length;
     const soma  = lista.reduce((s,e)=>s+(Number(e.taxa)||0),0);
